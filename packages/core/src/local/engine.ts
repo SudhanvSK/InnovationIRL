@@ -104,6 +104,8 @@ export interface LocalQueries {
 
 export type ApplyRemoteMeta = { nextAfter: number; devices?: DeviceInfo[] };
 export type ApplyRemoteResult = { inserted: number; newConflictIds: string[] };
+/** A history row that is not an op (sync results, security events). Summaries carry no customer data. */
+export type EngineEvent = { category: 'sync' | 'security' | 'system'; action: string; summary: string; after?: Record<string, unknown> };
 
 export interface LocalEngine {
   readonly deviceId: string;
@@ -115,6 +117,8 @@ export interface LocalEngine {
   markPushResults(results: OpResult[]): void;
   pendingOps(limit: number): Op[];
   exportOps(): Op[];
+  /** Write a history row with a fresh clock tick (the sync client's push, pull, checksum and error rows). */
+  logEvent(e: EngineEvent): void;
   integrity(): IntegrityReport;
   rebuild(): IntegrityReport;
   checksum(): string;
@@ -369,6 +373,7 @@ export function createLocalEngine(opts: LocalEngineOptions): LocalEngine {
     markPushResults,
     pendingOps: (limit) => db.all<FoldRow>(SQL_OPS.pending, [Math.max(0, Math.floor(limit))]).map(rowToOp),
     exportOps: () => db.all<FoldRow>(SQL_OPS.allInOrder).map(rowToOp),
+    logEvent: (e) => db.tx(() => auditEvent(e)),
     integrity: () => checkIntegrity(db, loadFoldOps(db), now()),
     rebuild: () => {
       db.tx(() => rebuildProjections(db));
