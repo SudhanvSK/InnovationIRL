@@ -11,7 +11,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.4 | Server skeleton, golden routes + test, Dockerfile | CLAUDE | A0.2 | done | commit P0.4 |
 | A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | done | commit P0.5; phone check in Expo Go still to do by a human |
 | A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | done | commit P0.6 |
-| A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | todo | |
+| A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | done | commit P0.7 |
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | todo | |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | todo | |
@@ -55,6 +55,13 @@ Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Handoff notes
 (newest first)
+
+### A0.7 12 Dec 5:15 PM done
+Done: docs/LIBRARY_NOTES.md: versions table, snippets and pitfalls for expo-router, RN core, vector icons, secure-store, local-auth, crypto, network, haptics, clipboard, expo-sqlite (A only), zod 4, zustand 5, Express 5, node:sqlite, vitest, noble; does-not-exist list; gotchas. APIs checked against installed .d.ts files.
+Not done: nothing.
+Next step: A0.8 publish (blocked on GitHub push access).
+Verify: npm run verify -> verify: OK.
+Gotchas: one verify run inside task done failed once and passed on rerun with no change; watch for a flaky test.
 
 ### A0.6 12 Dec 5:05 PM done
 Done: packages/reports (golden getCreditTotalForDay + summaries.test.ts, testRows.ts with insertCustomerRow/insertEntryRow, D4/D5 types and stubs), packages/seed (schema.ts per D1, empty data/*.json, generate.ts stub, seed-data test that skips on empty data), packages/scenarios (harness/types.ts with the A6 API, empty registry, run.ts stub with runScenarios, registry test).
