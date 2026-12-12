@@ -22,7 +22,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
 | D2 | i18n refresh after I4 | I4 | todo | |
-| D13 | README.md, CREDITS.md | - | todo | |
+| D13 | README.md, CREDITS.md | - | doing | CREDITS.md + README.md drafted; fill I5 links/names/ticks & get A OK |
 
 ## Seed generator results (D10)
 | Run | Ops | Checksum (first 16) | Low stock | Time |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D13 12 Dec 10:35 PM half done
+Done: Created CREDITS.md (verified versions and licenses for all 30 direct packages from node_modules, services, icons, synthetic data note, Kulkarni et al. 2014 HLC reference, AI disclosure) and updated README.md with all 12 sections (scoring map, Mermaid diagram, convergence proof, tech stack, testing, privacy, AI link, MIT license).
+Not done: Filling I5 live links (APK, Railway server, live console, demo video), team member names for Tracks A/B/C, ticking PS05 feature checklist items after phone checks, and getting Track A's OK.
+Next step: Wait for I2 (A3 + C1 + C2) on origin/main, then sync and build D2 refresh, D6, D7, D10, D9.
+Verify: npm run verify -> running via task done.
+Gotchas: None.
 
 ### D12 12 Dec 8:10 PM half done
 Done: Created docs/demo/TEST_CASES.md with all 42 manual test cases (OF1-4, SY1-3, ID1-4, CF1-9, LI1-5, IN1-3, AU1-3, RM1-3, SU1-2, PR1-4, US1-2) and synced A1+A2 from origin/main (d5b685c).
