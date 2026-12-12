@@ -4,6 +4,7 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { apiError, sha256Hex } from '@khata/core';
 import type { Config } from './config';
 import type { ServerDb } from './db/db';
+import { hasConsoleSession } from './routes/console';
 
 export type DeviceAuth = { deviceId: string; shopId: string };
 
@@ -35,7 +36,7 @@ export function safeEqualStrings(a: string, b: string): boolean {
 export function requireAdmin(config: Config): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     const key = req.get('x-admin-key') ?? '';
-    if (safeEqualStrings(key, config.adminKey)) {
+    if (safeEqualStrings(key, config.adminKey) || hasConsoleSession(req)) {
       next();
       return;
     }

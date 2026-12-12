@@ -10,7 +10,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B8 | EAS smoke build (about 5:45 PM) | P0 | todo | |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | todo | |
-| B4 | Event bus, SSE, console login, console page v1 | B1 | todo | |
+| B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
 | B5 | GET /v1/state/summary | A2 | todo | |
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
@@ -38,6 +38,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B4 2026-12-12 17:54 done
+Done: Implemented per-shop 200-event ring buffer and wildcard/scenario subscriber bus (`apps/server/src/events.ts`); `requireConsole`, cookie-based `POST /console/login`, `GET /console/api/shops`, `GET /console/events`, dev `POST /console/api/test-event`, and static `/console` serving (`apps/server/src/routes/console.ts`); updated `requireAdmin` in `apps/server/src/auth.ts` to accept console cookies; created `apps/server/public/console.{html,css,js}` (v1 live feed); and added `apps/server/test/console.test.ts`.
+Not done: Nothing for B4.
+Next step: Implement B14 (hardening) or B10/B11/B9 (mobile sync, conflict, and judge screens).
+Verify: `npm run verify` -> `verify: OK` (16 test files, 76 passed, 2 skipped).
+Gotchas: None.
 
 ### B2 2026-12-12 17:50 done
 Done: Implemented `hashSecret`, `verifySecret`, `requireAdmin`, `safeEqualStrings` in `apps/server/src/auth.ts`; `rateLimit` in `apps/server/src/rateLimit.ts`; `POST /v1/devices/register` in `apps/server/src/routes/devices.ts`; `POST /admin/shops` in `apps/server/src/routes/admin.ts`; CLI `apps/server/scripts/shop.ts` (`create` / `list`); and `apps/server/test/register.test.ts`.
