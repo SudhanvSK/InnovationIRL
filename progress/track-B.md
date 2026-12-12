@@ -16,7 +16,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
 | B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | todo | |
-| B11 | App: Conflict inbox + detail | P0 | todo | |
+| B11 | App: Conflict inbox + detail | P0 | done | |
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
@@ -38,6 +38,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B11 2026-12-12 18:01 done
+Done: Implemented `apps/mobile/src/screens/conflicts/ConflictListScreen.tsx` (Open/Resolved segmented filter, kind badge, 2-line description, detected time, empty state) and `apps/mobile/src/screens/conflicts/ConflictDetailScreen.tsx` (side-by-side/stacked version comparison cards, confirm dialog + `resolveConflict` actions, resolved summary card).
+Not done: Two-phone conflict test awaits A5 sync wiring.
+Next step: Implement B9 (`apps/mobile/src/screens/judge/JudgeScreen.tsx`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 17 test files).
+Gotchas: None.
 
 ### B10 2026-12-12 17:58 done
 Done: Implemented `apps/mobile/src/screens/sync/SyncScreen.tsx` with sync status chip, pending/rejected counts, last sync time, cursor, local vs server 8-char monospace checksum with match/mismatch badge, Sync now button with loading spinner, outbox list (`useOutbox(100)` with status badges and rejectCode), and sync log (`getSyncLog(50)`).
