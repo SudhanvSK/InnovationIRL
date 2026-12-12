@@ -5,7 +5,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
-| C0 | Phone setup, paper sketches | - | todo | |
+| C0 | Phone setup, paper sketches | - | done | Expo Go (SDK 58) checked on phone; 6-screen sketches recorded |
 | C1 | UI kit + kit preview screen | P0 | todo | |
 | C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | todo | |
 | C3 | Home screen | C1 | todo | |
@@ -18,7 +18,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | C10 | More menu + polish pass | all C | todo | |
 
 ## C0 sketches
-(photo file names or a short description per screen)
+Sketched all 6 core screens:
+- **Home (`HomeScreen`)**: shop header + `SyncChip`, two 72-tall side-by-side primary buttons ("New sale", "Receive payment"), conditional conflict/low-stock/pending banners, Today summary card + large total receivable, horizontal 6-customer Quick sale chip row.
+- **Customers (`CustomerListScreen`)**: `SearchBar`, `Segmented` sort (Recent / Due / Name), "Show archived" switch, `Avatar` + masked phone + color-and-text balance + "Over limit" / "Conflict" badges, bottom-right `Fab`.
+- **Customer detail (`CustomerDetailScreen`)**: `Avatar`, tap-to-reveal masked phone, status badges, large balance ("Due"/"Advance"/"Settled"), 4 icon action buttons (Sale, Payment, Remind, Adjust), `EntryRow` list with status badges, collapsed Activity history, 3-dot Edit/Archive menu.
+- **New sale (`NewSaleScreen`)**: `CustomerPicker` (search + 6 recent chips + Walk-in), 3-column `ProductTile` grid of top 12 frequent products, product search, `SaleCartEditor` with `QtyStepper` and editable unit price, sticky bottom footer with total, "Paid now" switch/amount, and full-width Save CTA (5 taps from Home).
+- **Payment (`NewPaymentScreen`)**: `CustomerPicker` (`allowWalkIn={false}`), current balance banner, auto-focused `AmountInput` + quick chips (Full due, ₹100, ₹500, ₹1,000), `Segmented` method (Cash/UPI/Other), note, bottom Save CTA.
+- **Products (`ProductListScreen`)**: `SearchBar`, "Low stock only" filter chip, product rows with `formatPaise` price/unit, `formatQty` stock, "Low" and "Oversold" badges, bottom-right `Fab` to add product.
 
 ## C5 sale timing (target under 10 s, from Home, regular customer, 2 frequent items)
 | Try | Seconds | Phone | Notes |
@@ -40,4 +46,9 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 (none yet)
 
 ## Handoff notes
-(newest first)
+### C0 2026-12-12 19:26 done
+Done: Verified app on phone with Expo Go (SDK 58); recorded 6-screen sketch summary in progress/track-C.md.
+Not done: None.
+Next step: Start C1 (apps/mobile/src/components/ui/*.tsx, index.ts, and apps/mobile/src/screens/dev/KitPreviewScreen.tsx).
+Verify: npm run verify -> verify: OK.
+Gotchas: None.
