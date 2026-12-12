@@ -1,1 +1,227 @@
-[]
+[
+  {
+    "key": "c01",
+    "name": "Ramesh Kulkarni",
+    "phone": "9000000001",
+    "note": null,
+    "creditLimitRupees": 5000,
+    "profile": "regular",
+    "area": "Vidyanagar"
+  },
+  {
+    "key": "c02",
+    "name": "Lakshmi Hiremath",
+    "phone": "9000000002",
+    "note": "Pays on Sundays",
+    "creditLimitRupees": 3000,
+    "profile": "regular",
+    "area": "Keshwapur"
+  },
+  {
+    "key": "c03",
+    "name": "Basavaraj Patil",
+    "phone": "9000000003",
+    "note": "Runs a mess near the bus stand",
+    "creditLimitRupees": 20000,
+    "profile": "bulk",
+    "area": "Gokul Road"
+  },
+  {
+    "key": "c04",
+    "name": "Shivaprasad Angadi",
+    "phone": "9000000004",
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "occasional",
+    "area": "Deshpande Nagar"
+  },
+  {
+    "key": "c05",
+    "name": "Savitri Desai",
+    "phone": "9000000005",
+    "note": null,
+    "creditLimitRupees": 4000,
+    "profile": "regular",
+    "area": "Old Hubli"
+  },
+  {
+    "key": "c06",
+    "name": "Mallikarjun Hosamani",
+    "phone": "9000000006",
+    "note": "Pays after harvest",
+    "creditLimitRupees": 3000,
+    "profile": "slow_payer",
+    "area": "Unkal"
+  },
+  {
+    "key": "c07",
+    "name": "Fatima Shaikh",
+    "phone": "9000000007",
+    "note": null,
+    "creditLimitRupees": 4000,
+    "profile": "regular",
+    "area": "Old Hubli"
+  },
+  {
+    "key": "c08",
+    "name": "Imran Mulla",
+    "phone": "9000000008",
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "occasional",
+    "area": "Navanagar"
+  },
+  {
+    "key": "c09",
+    "name": "Geeta Hegde",
+    "phone": "9000000009",
+    "note": null,
+    "creditLimitRupees": 5000,
+    "profile": "regular",
+    "area": "Vidyanagar"
+  },
+  {
+    "key": "c10",
+    "name": "Prakash Kattimani",
+    "phone": "9000000010",
+    "note": null,
+    "creditLimitRupees": 3000,
+    "profile": "slow_payer",
+    "area": "Gopankoppa"
+  },
+  {
+    "key": "c11",
+    "name": "Vinayak Pawar",
+    "phone": null,
+    "note": null,
+    "creditLimitRupees": null,
+    "profile": "occasional",
+    "area": "Keshwapur"
+  },
+  {
+    "key": "c12",
+    "name": "Anil Shetty",
+    "phone": "9000000012",
+    "note": "Tiffin centre",
+    "creditLimitRupees": 25000,
+    "profile": "bulk",
+    "area": "Deshpande Nagar"
+  },
+  {
+    "key": "c13",
+    "name": "Shobha Joshi",
+    "phone": "9000000013",
+    "note": null,
+    "creditLimitRupees": 4000,
+    "profile": "regular",
+    "area": "Vidyanagar"
+  },
+  {
+    "key": "c14",
+    "name": "Mahantesh Kori",
+    "phone": "9000000014",
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "occasional",
+    "area": "Unkal"
+  },
+  {
+    "key": "c15",
+    "name": "Renuka Badiger",
+    "phone": "9000000015",
+    "note": null,
+    "creditLimitRupees": 4000,
+    "profile": "regular",
+    "area": "Gokul Road"
+  },
+  {
+    "key": "c16",
+    "name": "Sunil Naik",
+    "phone": "9000000016",
+    "note": null,
+    "creditLimitRupees": 2500,
+    "profile": "slow_payer",
+    "area": "Navanagar"
+  },
+  {
+    "key": "c17",
+    "name": "Kavita Kamat",
+    "phone": null,
+    "note": null,
+    "creditLimitRupees": null,
+    "profile": "occasional",
+    "area": "Keshwapur"
+  },
+  {
+    "key": "c18",
+    "name": "Irappa Menasinakai",
+    "phone": "9000000018",
+    "note": null,
+    "creditLimitRupees": 4000,
+    "profile": "regular",
+    "area": "Old Hubli"
+  },
+  {
+    "key": "c19",
+    "name": "Nagaraj Gadag",
+    "phone": "9000000019",
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "occasional",
+    "area": "Gopankoppa"
+  },
+  {
+    "key": "c20",
+    "name": "Asha Kalburgi",
+    "phone": "9000000020",
+    "note": null,
+    "creditLimitRupees": 4000,
+    "profile": "regular",
+    "area": "Vidyanagar"
+  },
+  {
+    "key": "c21",
+    "name": "Abdul Rehman Nadaf",
+    "phone": "9000000021",
+    "note": "Bakery owner",
+    "creditLimitRupees": 20000,
+    "profile": "bulk",
+    "area": "Old Hubli"
+  },
+  {
+    "key": "c22",
+    "name": "Sangeeta Malagi",
+    "phone": "9000000022",
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "occasional",
+    "area": "Deshpande Nagar"
+  },
+  {
+    "key": "c23",
+    "name": "Veeresh Hubli",
+    "phone": null,
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "slow_payer",
+    "area": "Unkal"
+  },
+  {
+    "key": "c24",
+    "name": "Pooja Kalyani",
+    "phone": "9000000024",
+    "note": null,
+    "creditLimitRupees": 2000,
+    "profile": "occasional",
+    "area": "Navanagar"
+  },
+  {
+    "key": "c25",
+    "name": "Manjunath Uppin",
+    "phone": "9000000025",
+    "note": null,
+    "creditLimitRupees": 5000,
+    "profile": "regular",
+    "area": "Gokul Road"
+  }
+]
