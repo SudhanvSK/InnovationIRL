@@ -20,7 +20,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
-| B14 | Hardening: body limit, headers, push rate limit | B1 | todo | |
+| B14 | Hardening: body limit, headers, push rate limit | B1 | done | |
 | B8 | EAS final build (about 9:00 AM) | I5 | todo | |
 
 ## Links (no secrets here)
@@ -38,6 +38,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B14 2026-12-12 17:57 done
+Done: Added `apps/server/src/middleware/security.ts` (`securityHeaders`, `bodyLimitErrorHandler` for 413, `pushRateLimit` 120 req/min per device), updated `rateLimit.ts` to pass `(req, res)` to `key`, mounted them in `apps/server/src/app.ts` (with `requireDevice` + `pushRateLimit()` on `/v1/sync/push` before `syncRouter`), and added `apps/server/test/security.test.ts`.
+Not done: Nothing for B14.
+Next step: Implement B10 (`apps/mobile/src/screens/sync/SyncScreen.tsx`), B11 (`conflicts/`), and B9 (`judge/`).
+Verify: `npm run verify` -> `verify: OK` (17 test files, 79 passed, 2 skipped).
+Gotchas: None.
 
 ### B4 2026-12-12 17:54 done
 Done: Implemented per-shop 200-event ring buffer and wildcard/scenario subscriber bus (`apps/server/src/events.ts`); `requireConsole`, cookie-based `POST /console/login`, `GET /console/api/shops`, `GET /console/events`, dev `POST /console/api/test-event`, and static `/console` serving (`apps/server/src/routes/console.ts`); updated `requireAdmin` in `apps/server/src/auth.ts` to accept console cookies; created `apps/server/public/console.{html,css,js}` (v1 live feed); and added `apps/server/test/console.test.ts`.

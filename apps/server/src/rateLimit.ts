@@ -3,7 +3,7 @@ import { apiError } from '@khata/core';
 
 type Bucket = { count: number; resetAt: number };
 
-export function rateLimit(opts: { windowMs: number; max: number; key: (req: Request) => string }): RequestHandler {
+export function rateLimit(opts: { windowMs: number; max: number; key: (req: Request, res: Response) => string }): RequestHandler {
   const buckets = new Map<string, Bucket>();
 
   return (req: Request, res: Response, next: NextFunction) => {
@@ -13,7 +13,7 @@ export function rateLimit(opts: { windowMs: number; max: number; key: (req: Requ
         if (now >= b.resetAt) buckets.delete(k);
       }
     }
-    const k = opts.key(req);
+    const k = opts.key(req, res);
     const existing = buckets.get(k);
     if (!existing || now >= existing.resetAt) {
       buckets.set(k, { count: 1, resetAt: now + opts.windowMs });
