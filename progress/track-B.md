@@ -5,11 +5,11 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
-| B0 | Accounts and tools (Railway, Expo, cloudflared) | - | todo | |
+| B0 | Accounts and tools (Railway, Expo, cloudflared) | - | done | cloudflared 2026.12.0 + eas-cli 28.3.0 verified on D:; Railway KhataSetu ready; Expo Go on Android confirmed |
 | B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
-| B8 | EAS smoke build (about 5:45 PM) | P0 | todo | |
+| B8 | EAS smoke build (about 5:45 PM) | P0 | blocked | Blocked on Track A running eas init in apps/mobile/app.json |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
-| B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | todo | |
+| B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
 | B5 | GET /v1/state/summary | A2 | todo | |
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
@@ -29,18 +29,62 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 ## Links (no secrets here)
 | What | Value |
 |---|---|
-| Railway URL | |
-| Console URL | |
+| Railway URL | https://innovationirl-production.up.railway.app |
+| Console URL | https://innovationirl-production.up.railway.app/console |
 | APK smoke build | |
 | APK real build | |
 | APK final build | |
 | EAS queue time observed | |
 
 ## Questions
-(none yet)
+Q (B8, 19:57): Track A needs to run `eas init` (choosing `sudhanvsk` or `sudhanvsks-team`) and commit `apps/mobile/app.json` on `main` because Track B cannot edit `app.json`. Tried: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` in `apps/mobile`. Need: Track A to configure `extra.eas.projectId` in `apps/mobile/app.json` and push to `main` (and clarify whether `sudhanvsk` or `sudhanvsks-team` should own it).
+
+Error block from `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive`:
+```
+EAS project not configured. This command cannot configure it in non-interactive mode. Run one of the following, then re-run this command:
+
+To link an existing project:
+
+  eas init --id <project-id> --non-interactive
+
+To create a new project:
+
+  eas init --account <account-name> --non-interactive
+
+Accounts you can create projects in: sudhanvsk, sudhanvsks-team
+    Error: build command failed.
+```
 
 ## Handoff notes
 (newest first)
+
+### B3 2026-12-12 22:32 done
+Done: Verified `apps/server/Dockerfile` matches B3 spec; verified Railway deployment at `https://innovationirl-production.up.railway.app` (user configured `KhataSetu` on branch `track/b` with `/data` volume and env vars, and confirmed `/health` works on phone mobile data); confirmed `GET /health` returns 200 `{"ok":true,"version":"0.1.0",...}` with security headers; confirmed `GET /console` and `/console/console.js` return 200; confirmed `DEV` ("Dev Shop") and `DEMO` ("Demo Shop") shops are persisted in Railway SQLite via `/console/api/shops` (no secrets recorded); documented deployment in `docs/deploy/RAILWAY.md` and recorded Railway/Console URLs in `progress/track-B.md`.
+Not done: Track A to put `https://innovationirl-production.up.railway.app` into `apps/mobile/eas.json` and `.env.example` (shared with team).
+Next step: Sync `main` and re-try B8 EAS smoke build once Track A runs `eas init` in `apps/mobile/app.json`.
+Verify: `curl.exe -sS -i https://innovationirl-production.up.railway.app/health` -> 200 OK; `/console` -> 200; `/console/api/shops` -> 2 shops (`DEV`, `DEMO`); `npm run verify` -> `verify: OK`.
+Gotchas: None.
+
+### B3 2026-12-12 20:46 blocked
+Done: Read `plan.md` sections 3.3 and 9.5, ran `npm run task -- sync` and `npm run task -- status`, and verified `apps/server/Dockerfile` matches the exact B3 specification (no edits needed).
+Not done: Railway GitHub service (`SudhanvSK/InnovationIRL`, branch `track/b`), env vars, `/data` volume, HTTPS domain generation, `/health` phone check, `DEV`/`DEMO` shop creation, and `docs/deploy/RAILWAY.md`.
+Next step: Enable Chrome remote debugging at `chrome://inspect/#remote-debugging` (or configure Railway manually in browser for `KhataSetu`), then deploy `track/b`, test `https://<domain>/health` on phone mobile data, create `DEV` and `DEMO` shops via `POST /admin/shops`, write `docs/deploy/RAILWAY.md`, and run `npm run verify` + `npm run task -- done B3 ...`.
+Verify: Browser subagent stopped on `DevToolsActivePort` ENOENT (`CONNECTION_ERROR`); `npm run verify` not run since no code files changed.
+Gotchas: Chrome must be running with remote debugging enabled for the browser subagent to connect.
+
+### B8 2026-12-12 19:57 blocked
+Done: Ran `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile` using D-drive auth (`D:\ks-drafts\track-B\.expo-home`) and npm cache (`D:\ks-drafts\track-B\.cache\npm`).
+Not done: Build did not queue because `apps/mobile/app.json` has no `extra.eas.projectId` (`eas init` has not been run yet by Track A). Did not edit `app.json` or `eas.json` per AGENTS.md rule 3 and B8 step 3. Did not start B3 (waiting on B8 completion).
+Next step: Once Track A runs `eas init` on `main` and pushes `apps/mobile/app.json`, run `npm run task -- sync`, re-run `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile`, record the build URL, and test the APK on both demo phones in airplane mode.
+Verify: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` -> exit code 1 (`EAS project not configured`).
+Gotchas: `app.json` is owned by Track A; `eas init` cannot be run by Track B without violating ownership.json.
+
+### B0 2026-12-12 19:55 done
+Done: Verified `node -v` (`v22.24.0` from `D:\tools\node-v22.24.0-win-x64`), `npm -v` (`10.9.9`), `cloudflared --version` (`cloudflared version 2026.12.0` from `D:\ks-drafts\track-B\tools\cloudflared\cloudflared.exe`), and `npx eas-cli@28.3.0 whoami` (`sudhanvsk`, owner of `sudhanvsk` and `sudhanvsks-team`, using D-drive `USERPROFILE`/`LOCALAPPDATA`/`APPDATA` at `D:\ks-drafts\track-B\.expo-home` and `npm_config_cache` at `D:\ks-drafts\track-B\.cache\npm`). User confirmed Railway account and empty `KhataSetu` project are ready.
+Not done: Expo Go SDK 58 confirmation on the demo Android phone(s) is not recorded yet (asked user).
+Next step: Run B8 EAS smoke build (`npx eas-cli@28.3.0 build -p android --profile preview --non-interactive`) from `apps/mobile`.
+Verify: `cloudflared --version` -> `2026.12.0`; `npx eas-cli@28.3.0 whoami` -> `sudhanvsk`.
+Gotchas: Default Windows `PATH` has Node `v24.12.0` and lacks `cloudflared`; prepend `D:\tools\node-v22.24.0-win-x64` and `D:\ks-drafts\track-B\tools\cloudflared` and set `npm_config_cache`, `USERPROFILE`, `LOCALAPPDATA`, `APPDATA` on `D:` in each session.
 
 ### B9 2026-12-12 18:04 done
 Done: Implemented `apps/mobile/src/screens/judge/JudgeScreen.tsx` and `apps/mobile/src/screens/judge/JudgeParts.tsx` covering all 7 sections (Network, Sync, Idempotency, Other counter with customer/product pickers + 5 simulator triggers, Integrity with 8-char monospace checksum + server match badge + rebuild confirm, Clock skew controls, Device info + Insert dev fixtures + double-confirm Reset this device). Async buttons show spinners and handle A5 stub responses/errors gracefully without crashing.
