@@ -21,7 +21,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | done | decisions D37-D48 under Questions; additive API only, no plan 8 contract changed; A5, A6 unblocked |
 | A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | done | decisions D49-D62 under Questions; no plan 8 contract changed; phone check by a human (steps in handoff); A9, I3 unblocked |
 | A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | done | decisions D63-D71 under Questions; additive harness API only, no plan 8 contract changed; D11, B12 unblocked |
-| I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | todo | |
+| I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | doing | 312ac7f merged track/b (B17, B13), tag int/I3b (int/I3 already on 3e517d2, not moved); track/c, track/d and the two-phone e2e still to do |
 | A9 | Performance: 5,000 seed ops under 15 s | CLAUDE | A5, D10 | todo | |
 | A8 | Release APK troubleshooting | CLAUDE | B8 | todo | as needed |
 | I4 | Integration 4 (5:00 AM), demo on APK | CLAUDE | all | todo | |
@@ -144,6 +144,13 @@ Decisions (A6, 13 Dec 2:05 AM). No plan 8 contract changed; the harness API in d
 
 ## Handoff notes
 (newest first)
+
+### I3 13 Dec 3:00 AM half done
+Done: 312ac7f `git merge --no-ff origin/track/b` (B17 product screens; B13 seedShop.ts, its test, docs/deploy/FALLBACK.md), no conflicts, pushed, tag int/I3b. Track B's B13 commit replaced Track A's A6 note in progress/track-B.md (B12 notes are still in docs/tracks/track-B.md).
+Not done: merge track/c and track/d; two-phone e2e on the APK.
+Next step: human APK bug list first (one HOTFIX commit each), then `git merge --no-ff origin/track/c`, verify, push; same for track/d.
+Verify: npm run verify on the merged tree -> verify: OK (261 passed, 1 skipped).
+Gotchas: tag int/I3 already pointed at 3e517d2 on origin; moving it needs a forced tag push (forbidden), so integration tags for this round are int/I3b and up.
 
 ### HOTFIX 13 Dec 2:45 AM done
 Done: 8acfbd5 apps/server/src/app.ts `app.set('trust proxy', 1)` (Railway = one proxy hop; req.ip = right-most X-Forwarded-For entry, so per-IP limits are per phone) + test in apps/server/test/register.test.ts (two client IPs, spoofed left-most entry still limited). 5608940 apps/mobile/app.json expo-build-properties android.buildArchs ["arm64-v8a"] (checked with Context7 and the installed plugin types; `npx expo config --type prebuild` resolves).
