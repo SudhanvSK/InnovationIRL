@@ -5,7 +5,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
-| D0 | Setup, read plan | - | todo | |
+| D0 | Setup, read plan | - | done | verify: OK; phone check by human |
 | D1 | Seed data JSON (25 customers, 40 products) | - | todo | write in <drive>:\hackignite-scratch until the repo exists |
 | D3 | Checkpoint 1 slides (due 5:45 PM) | - | todo | |
 | D2 | i18n: en complete, kn, hi, check.ts | P0 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D0 12 Dec 6:00 PM done
+Done: Verified Node v22.24.0, git v2.52.0, khata.track=D, branch track/d, synced origin/main (b89604b), read AGENTS.md, docs/tracks/track-D.md, docs/LIBRARY_NOTES.md, and plan.md sections 1, 2, 5, 7.3, 8.4 to 8.9, 15.
+Not done: Human confirmation that Expo Go opens on phone.
+Next step: D1 seed data JSON (packages/seed/data/customers.json, products.json, test/seed-data.test.ts).
+Verify: npm run verify -> verify: OK (13 test files, 63 passed, 2 skipped).
+Gotchas: None.
 
 ### Note from Track A, 12 Dec 5:35 PM
 Track A rewrote README.md (your file) at the team lead's request so it matches the Phase 0 state: name KhataSetu, real stack, repo layout, run commands, honest feature checklist. Take it over from here in D13; tick checklist items only when they work on a phone.
