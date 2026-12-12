@@ -151,6 +151,13 @@ Decisions (A6, 13 Dec 2:05 AM). No plan 8 contract changed; the harness API in d
 ## Handoff notes
 (newest first)
 
+### I5 13 Dec 5:05 AM half done (automated part of the final test run)
+Done: docs/TEST_RUN_A.md: every TEST_CASES.md case and demo step that runs without a phone, run on the live server with throwaway SCN-* and QA-* shops (never DEV or DEMO). 35 PASS, 0 FAIL, 7 NEEDS PHONE; extra checks 9 PASS, 1 FAIL (malformed JSON got 500). c7066ab HOTFIX: body that is not JSON answers 400 and the parser message is no longer logged.
+Not done: c7066ab was not live on Railway at 05:01 (still 500): redeploy may be needed. Phone cases OF2, OF3, RM2, PR1, PR2, US1, US2 and the UI parts listed in TEST_RUN_A.md. Decision pending: revoked device can re-register itself (devices.ts upsert clears revoked_at).
+Next step: after the redeploy, `curl -X POST -H "content-type: application/json" --data "{bad" <server>/v1/devices/register` must answer 400; then the team runs the NEEDS PHONE cases.
+Verify: npm run verify: OK (40 files, 273 tests, 1 skipped).
+Gotchas: QA scripts live in gitignored dist/qa/ (run-a.ts, seed-time.ts) on this laptop. Payment entries carry negative amountPaise in customerEntries; q.customers() hides archived customers unless includeArchived.
+
 ### I4 13 Dec 3:55 AM half done (waiting for the final APK)
 Done: cdb4eec merged origin/track/b (B12 console scenario runner, B8 smoke APK verified); 0989b9c merged origin/track/d (D14 demo script fixes, slides); a1ff666 merged origin/track/d again (D13 README and CREDITS, pushed during I4); track/c had nothing new. All --no-ff, no conflicts; pushed, tag int/I4 on a1ff666. 432774e HOTFIX: final APK builds after I4 (plan.md 3, 9.5 I4/I5, 11 B8, 12 timeline; docs/tracks/track-B.md B8). The final APK is built from the main commit right after this note.
 Not done: final APK build and check on both phones (B8 final, human); tag `release`; I4, I5, I6 rows still open. progress/track-B.md still lists "B8 final ... depends on I5" (Track B's file, not edited).
