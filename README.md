@@ -1,4 +1,4 @@
-# DukaanLedger
+# KhataSetu
 
 **Offline-First Merchant Credit Ledger & Inventory App**  
 HackIgnite 1.0 · Problem Statement PS05 · Mobile Application
