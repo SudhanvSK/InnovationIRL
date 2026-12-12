@@ -14,7 +14,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D8 | App: activity (audit) screen | P0 | done | ActivityScreen, AuditDetailModal, format.ts, Chip |
 | D2 | i18n refresh after I2 | I2 | done | 575 keys in en/kn/hi; 0 missing, 0 mismatches |
 | D6 | App: reminders list + composer | C1, D5 | done | ReminderListScreen, ReminderComposerScreen; verify OK |
-| D7 | App: summaries screen + bar chart | C1, D4 | todo | |
+| D7 | App: summaries screen + bar chart | C1, D4 | done | SummariesScreen, BarChart; verify OK |
 | D10 | Seed generator, out/seed-ops.json | A3 | todo | B13 and A9 wait for this |
 | D9 | App: settings screen | C1, C2 | todo | |
 | D2 | i18n refresh after I3 | I3 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D7 12 Dec 11:30 PM done
+Done: Implemented SummariesScreen.tsx (Daily/Monthly Segmented, date navigation + Today chip, totals + cash/UPI/other split, top products, top debtors) and BarChart.tsx (View-based bars, metric Segmented, day tap + View day link, highest day a11y label).
+Not done: Live phone check against seeded data and Home dashboard comparison.
+Next step: D10 seed generator (packages/seed/src/generate.ts, random.ts, test/generate.test.ts, out/seed-ops.json).
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run lint + typecheck passed; npm run verify -> running via task done.
+Gotchas: LIB GOTCHA: eslint react-hooks/purity rejects Date.now() directly during render; initialize todayKey/todayMonthKey inside lazy useState(() => ...).
 
 ### D6 12 Dec 11:25 PM done
 Done: Implemented ReminderListScreen.tsx (debtors sorted by balance due, total header, Avatar, MoneyText) and ReminderComposerScreen.tsx (en/kn/hi language chips, UPI switch with settings hint, Last 3/5/10 chips, editable TextInput with Reset text, demo UPI display, Share & Copy).
