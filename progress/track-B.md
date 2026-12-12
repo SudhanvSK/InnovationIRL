@@ -8,7 +8,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B0 | Accounts and tools (Railway, Expo, cloudflared) | - | todo | |
 | B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
 | B8 | EAS smoke build (about 5:45 PM) | P0 | todo | |
-| B2 | Device registration, shop admin CLI, rate limit | B1 | todo | |
+| B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | todo | |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | todo | |
 | B5 | GET /v1/state/summary | A2 | todo | |
@@ -38,6 +38,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B2 2026-12-12 17:50 done
+Done: Implemented `hashSecret`, `verifySecret`, `requireAdmin`, `safeEqualStrings` in `apps/server/src/auth.ts`; `rateLimit` in `apps/server/src/rateLimit.ts`; `POST /v1/devices/register` in `apps/server/src/routes/devices.ts`; `POST /admin/shops` in `apps/server/src/routes/admin.ts`; CLI `apps/server/scripts/shop.ts` (`create` / `list`); and `apps/server/test/register.test.ts`.
+Not done: Nothing for B2 (`requireAdmin` console-cookie acceptance will be wired in B4).
+Next step: Start B4 (`apps/server/src/events.ts`, `routes/console.ts`, `public/console.{html,js,css}`, `test/console.test.ts`). Note: B0/B3/B8 require human Railway/Expo accounts and `cloudflared` install.
+Verify: `npm run verify` -> `verify: OK` (15 test files, 73 passed, 2 skipped); `npm run shop -- create` and `list` tested against temp `DATA_DIR`.
+Gotchas: None.
 
 ### B1 2026-12-12 17:48 done
 Done: Added redacting JSON logger (`apps/server/src/log.ts`), `requestId` middleware (`apps/server/src/middleware/requestId.ts`), `notFound` + `errorHandler` (`apps/server/src/middleware/errors.ts`), mounted them in `apps/server/src/app.ts`, and added `apps/server/test/log.test.ts` covering redaction, `loadConfig`, and middleware. (Checked `D:\HackIgnite-old`: it contained only outdated docs and empty progress files, no code drafts.)
