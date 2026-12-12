@@ -18,7 +18,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
 | B11 | App: Conflict inbox + detail | P0 | done | |
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | done | |
-| B15 | App: Receive payment (was C6) | P0 | todo | moved from Track C on 12 Dec; spec in docs/tracks/track-B.md |
+| B15 | App: Receive payment (was C6) | P0 | done | UI complete; real write awaits A3 |
 | B16 | App: Balance adjustment (was C8) | P0 | todo | moved from Track C on 12 Dec |
 | B17 | App: Products, detail, form, stock adjust (was C9) | P0 | todo | moved from Track C on 12 Dec |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B15 2026-12-12 23:12 done
+Done: Implemented `apps/mobile/src/screens/payment/NewPaymentScreen.tsx` using `@/components/ui` (`Screen`, `AmountInput`, `Chip`, `Segmented`, `TextField`, `SearchBar`, `Card`, `Avatar`, `KeyValueRow`, `ListRow`, `MoneyText`, `EmptyState`, `ErrorBanner`, `SectionHeader`, `Button`, `showToast`), `@/data` (`useCustomer`, `useCustomers`, `useRecentCustomers`), and `@/domain` (`recordPayment`). Supports `customerId` param, non-walk-in customer picker with recent chips & search, current balance display, quick chips (`Full due` when due > 0, `₹100`, `₹500`, `₹1,000`), Cash/UPI/Other method selector, optional note, validation, loading state, warning/success toasts, haptic on save, and error handling for A3 stub (`Not implemented yet (A3)` never navigates or shows success).
+Not done: Live phone write verification awaits Track A task A3.
+Next step: Start B16 (`apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 33 test files, 207 passed).
+Gotchas: None.
 
 ### B7 2026-12-12 23:07 done
 Done: Implemented `POST /admin/devices/:id/revoke` in `apps/server/src/routes/admin.ts` (404 when missing, sets `revoked_at`, publishes `device` `revoked` event; `requireDevice` returns 403 on revoked tokens); implemented `POST /v1/dev/simulate` in `apps/server/src/routes/simulate.ts` (checks `config.allowSimulation` and `shops.allow_simulation`, validates `SimulateRequest`, creates/reuses shop simulator `dsim...` device, builds ops for all 5 `SimulateKind` cases, processes via `processOps`); and added `apps/server/test/simulate.test.ts` (6 tests).
