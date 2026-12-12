@@ -172,4 +172,24 @@ describe('register rate limit', () => {
       await ctx.close();
     }
   });
+
+  it('behind one proxy hop, limits each client IP from X-Forwarded-For on its own', async () => {
+    const ctx = await startTestServer();
+    const register = (forwardedFor: string) =>
+      fetch(`${ctx.base}/v1/devices/register`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': forwardedFor },
+        body: JSON.stringify({ shopCode: 'MISSING', joinSecret: 'secret123', deviceId: 'd000000009', deviceName: 'Counter 9' }),
+      });
+    try {
+      for (let i = 1; i <= 10; i++) expect((await register('203.0.113.10')).status).toBe(404);
+      expect((await register('203.0.113.10')).status).toBe(429);
+      // A spoofed left-most entry does not escape the limit: the proxy appends the real address on the right.
+      expect((await register('198.51.100.7, 203.0.113.10')).status).toBe(429);
+      // Another phone behind the same proxy has its own budget.
+      expect((await register('203.0.113.20')).status).toBe(404);
+    } finally {
+      await ctx.close();
+    }
+  });
 });
