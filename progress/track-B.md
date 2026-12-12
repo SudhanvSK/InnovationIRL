@@ -15,7 +15,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
 | B10 | App: Sync screen | P0 | done | |
-| B9 | App: Judge panel | P0, A5 | todo | |
+| B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
 | B11 | App: Conflict inbox + detail | P0 | done | |
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
@@ -38,6 +38,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B9 2026-12-12 18:04 done
+Done: Implemented `apps/mobile/src/screens/judge/JudgeScreen.tsx` and `apps/mobile/src/screens/judge/JudgeParts.tsx` covering all 7 sections (Network, Sync, Idempotency, Other counter with customer/product pickers + 5 simulator triggers, Integrity with 8-char monospace checksum + server match badge + rebuild confirm, Clock skew controls, Device info + Insert dev fixtures + double-confirm Reset this device). Async buttons show spinners and handle A5 stub responses/errors gracefully without crashing.
+Not done: End-to-end phone test awaits Track A task A5.
+Next step: Wait for Track A A2/A5/A6 or Track B human B0/B3/B8 actions, then implement B5 (`GET /v1/state/summary`), B6 (Console v2), B7 (`POST /v1/dev/simulate` + revoke), B12 (Scenario runner), B13 (`seedShop.ts` + `FALLBACK.md`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 17 test files).
+Gotchas: None.
 
 ### B11 2026-12-12 18:01 done
 Done: Implemented `apps/mobile/src/screens/conflicts/ConflictListScreen.tsx` (Open/Resolved segmented filter, kind badge, 2-line description, detected time, empty state) and `apps/mobile/src/screens/conflicts/ConflictDetailScreen.tsx` (side-by-side/stacked version comparison cards, confirm dialog + `resolveConflict` actions, resolved summary card).
