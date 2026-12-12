@@ -21,6 +21,9 @@ export function createApp(deps: AppDeps): express.Express {
   const { db, config } = deps;
   const app = express();
   app.disable('x-powered-by');
+  // Railway puts one proxy in front of the app: trust that one hop so req.ip is the phone's address (the right-most
+  // X-Forwarded-For entry), not the proxy's. Per-IP limits then apply per phone; a client-sent X-Forwarded-For prefix is ignored.
+  app.set('trust proxy', 1);
   app.use(requestId);
   app.use(securityHeaders);
   app.use(express.json({ limit: '2mb' }));
