@@ -7,7 +7,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 |---|---|---|---|---|
 | C0 | Phone setup, paper sketches | - | done | Expo Go (SDK 58) checked on phone; 6-screen sketches recorded |
 | C1 | UI kit + kit preview screen | P0 | done | UI kit (17 new components + 4 golden + toast) and /dev/kit verified on phone |
-| C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | todo | |
+| C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | done | PIN/biometric security, SetupScreen, and LockScreen verified on phone |
 | C3 | Home screen | C1 | todo | |
 | C4 | Customers: list, detail, form, archive | C1 | todo | |
 | C5 | New sale (the star screen) | C1, C4 | todo | |
@@ -45,6 +45,13 @@ Sketched all 6 core screens:
 Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
+### C2 2026-12-12 22:16 done
+Done: Implemented apps/mobile/src/security/pin.ts (PBKDF2 via @khata/core pbkdf2Hex + randomHex, SecureStore ks.pin and ks.pin.fail, 5-attempt 30 s lockout), apps/mobile/src/security/biometric.ts (expo-local-authentication with disableDeviceFallback: true, cancelLabel: 'Use PIN', SecureStore ks.bio), apps/mobile/src/screens/onboarding/SetupScreen.tsx (3 steps: language/device, server connect/offline skip, PIN + fingerprint opt-in), and apps/mobile/src/screens/lock/LockScreen.tsx (shop name, 4-6 dots, 72-tall 3x4 keypad, lockout countdown, auto biometric prompt). Verified on phone.
+Not done: None.
+Next step: Run npm run task -- sync, then start C3 (apps/mobile/src/screens/home/HomeScreen.tsx).
+Verify: npm run verify -> verify: OK; verified on phone.
+Gotchas: LIB GOTCHA: useT() returns a fresh function each render, so do not put `t` in a mount-only useEffect dependency array; also eslint react-hooks/refs rejects writing ref.current during render. Note: 60 s background lock timer lives in Track A (A5).
+
 ### C1 2026-12-12 20:18 done
 Done: Implemented 17 UI kit components in apps/mobile/src/components/ui/ (TextField, AmountInput, QtyInput, QtyStepper, Card, Badge, Chip, Segmented, SearchBar, EmptyState, ConfirmDialog, SectionHeader, Fab, ErrorBanner, KeyValueRow, Avatar, SyncChip), exported all in index.ts, built apps/mobile/src/screens/dev/KitPreviewScreen.tsx, and verified /dev/kit loads on phone.
 Not done: None.
