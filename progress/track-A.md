@@ -151,6 +151,13 @@ Decisions (A6, 13 Dec 2:05 AM). No plan 8 contract changed; the harness API in d
 ## Handoff notes
 (newest first)
 
+### I4 13 Dec 3:55 AM half done (waiting for the final APK)
+Done: cdb4eec merged origin/track/b (B12 console scenario runner, B8 smoke APK verified); 0989b9c merged origin/track/d (D14 demo script fixes, slides); a1ff666 merged origin/track/d again (D13 README and CREDITS, pushed during I4); track/c had nothing new. All --no-ff, no conflicts; pushed, tag int/I4 on a1ff666. 432774e HOTFIX: final APK builds after I4 (plan.md 3, 9.5 I4/I5, 11 B8, 12 timeline; docs/tracks/track-B.md B8). The final APK is built from the main commit right after this note.
+Not done: final APK build and check on both phones (B8 final, human); tag `release`; I4, I5, I6 rows still open. progress/track-B.md still lists "B8 final ... depends on I5" (Track B's file, not edited).
+Next step: when the human sends "APK verified: <commit id> <build link>": `git tag release <commit id>`, `git push origin release`, then mark I4, I5, I6 done here and commit with `npm run task -- done I6 "..."`.
+Verify: npm run verify after each merge and the HOTFIX -> verify: OK (272 passed, 1 skipped). gh CLI is not installed on this laptop, so CI status was not read; local verify was the gate.
+Gotchas: none new.
+
 ### I3 13 Dec 3:15 AM merges done (two-phone e2e pending)
 Done: 427ea44 merged origin/track/c (C10 progress only); 835f20a merged origin/track/d (D11 scenarios S01-S10 + util.ts, D14 docs/demo, docs/qa, docs/slides, D2 i18n en/hi/kn); tag int/I3c on 835f20a. D11 is on main, so B12 is unblocked. plan.md: section 12 re-timed (feature freeze, I5 and final APK build at 7:00 AM; I6 tags `release` once the final APK is verified, on the commit it was built from); same times updated in 3 (line 91), 9.5 (I5, I6), 11 (B8) and 16 (cut list).
 Not done: two-phone e2e on the APK; demo-path review; docs/tracks/track-B.md B8 heading still says final 9:00 AM and track-D.md says I5 at 9:00 (plan.md wins).
