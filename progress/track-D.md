@@ -21,7 +21,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | done | 10 PASS in-process; 22 scenario tests passing (Railway run needs ADMIN_KEY) |
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | doing | all 4 deliverables committed; 2 human dry runs pending before stage |
-| D2 | i18n refresh after I4 | I4 | todo | |
+| D2 | i18n refresh after I4 | I4 | done | 662 keys in en/kn/hi; 0 missing, 0 mismatches |
 | D13 | README.md, CREDITS.md | - | doing | live links, Team InnovationIRL names, AI disclosure, and library credits filled; final APK link & A OK pending |
 
 ## Seed generator results (D10)
@@ -47,6 +47,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D2 13 Dec 3:53 AM done (I4 refresh)
+Done: Synced origin/main (int/I4: B12 + B17 + HOTFIX-5), added all 14 missing `products.*` keys to apps/mobile/src/i18n/en.ts via --fix, and translated all 14 into apps/mobile/src/i18n/kn.ts and hi.ts (662 keys total per language).
+Not done: Human Kannada layout check on Home, New sale, and Customer detail on phone (US2 at D12).
+Next step: Run D12 manual APK test cases (docs/demo/TEST_CASES.md) once testers send results.
+Verify: npm run i18n:check -> used 565 keys | en missing 0 | kn missing 0 | hi missing 0 | param mismatches 0; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D13 13 Dec 3:44 AM half done (live links, team names, credits, AI disclosure)
 Done: Updated README.md and CREDITS.md per D13 and plan.md section 17: added Railway server (`https://innovationirl-production.up.railway.app`), console (`/console`), and repo links, exact line `APK download: added after the final build (about 4:15 AM)`, Team InnovationIRL (KLE Technological University, Hubballi: Aniruddh Naik, Sudhanv Kulkarni, Abhishek Kuri, Sagar Narasannavar), updated AI disclosure (Claude Code on Track A; Google Antigravity on Tracks B, C, and D), full plan.md section 3 library/tool credits, and synthetic team-made seed data statement.
