@@ -20,7 +20,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | done | |
 | B15 | App: Receive payment (was C6) | P0 | done | UI complete; real write awaits A3 |
 | B16 | App: Balance adjustment (was C8) | P0 | done | moved from Track C on 12 Dec |
-| B17 | App: Products, detail, form, stock adjust (was C9) | P0 | todo | moved from Track C on 12 Dec |
+| B17 | App: Products, detail, form, stock adjust (was C9) | P0 | done | moved from Track C on 12 Dec |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
 | B14 | Hardening: body limit, headers, push rate limit | B1 | done | |
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B17 2026-12-12 23:28 done
+Done: Implemented all 4 screens in `apps/mobile/src/screens/products/`: `ProductListScreen.tsx` (SearchBar, Low stock only Chip, Low/Oversold Badges, Fab), `ProductDetailScreen.tsx` (stock summary, Add/Count/Edit/Archive with ConfirmDialog, Stock moves list with Voided styling), `ProductFormScreen.tsx` (create/edit with unit chips, AmountInput, QtyInput, opening stock on create only, category chips, changed-fields-only patch on edit), and `StockAdjustScreen.tsx` (Add stock / Set counted stock / Remove with Damage/Return/Other reasons, QtyInput, preview line, note). All domain errors handled via `ErrorBanner` and `showToast` without navigating or showing success on failure.
+Not done: Live phone check on demo device.
+Next step: Check `npm run task -- sync` for Track A (`eas init`, `A5`, `A6`) and Track D (`D10`, `D11`) updates; remaining Track B tasks are B8 (smoke/real/final builds), B12 (scenario runner), and B13 (fallbacks + DEMO seeding).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 35 test files passed, 1 skipped; 229 passed, 1 skipped).
+Gotchas: React 19 `react-hooks/set-state-in-effect` rejects `setState` inside `useEffect` in `ProductFormScreen`; initialize form state inside a `key={existing?.id ?? 'new'}` child component instead.
 
 ### B16 2026-12-12 23:20 done
 Done: Implemented `apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx` using `@/components/ui`, `@/data` (`useCustomer`, `useCustomers`), and `@/domain` (`adjustBalance`). Supports `customerId` param (plus customer picker fallback if absent), current balance display, Segmented mode (`Set balance to` with 0 allowed + advance negative switch, and `Add or reduce` with `+/-`), live preview (`{before} -> {after} ({delta})`), `No change` guard disabling Save, reason chips (`Matched with paper book`, `Opening balance`, `Discount given`, `Other` with custom `TextField`), loading state, light haptic + toast on `ok`, and error banner/toast without navigating on failure.
