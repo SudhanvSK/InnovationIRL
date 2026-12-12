@@ -12,23 +12,23 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | done | 6 tests passing |
 | D4 | Reports: daily and monthly summaries | P0 | done | 16 reports tests passing |
 | D8 | App: activity (audit) screen | P0 | done | ActivityScreen, AuditDetailModal, format.ts, Chip |
-| D2 | i18n refresh after I2 | I2 | todo | |
-| D6 | App: reminders list + composer | C1, D5 | todo | |
-| D7 | App: summaries screen + bar chart | C1, D4 | todo | |
-| D10 | Seed generator, out/seed-ops.json | A3 | todo | B13 and A9 wait for this |
-| D9 | App: settings screen | C1, C2 | todo | |
+| D2 | i18n refresh after I2 | I2 | done | 575 keys in en/kn/hi; 0 missing, 0 mismatches |
+| D6 | App: reminders list + composer | C1, D5 | done | ReminderListScreen, ReminderComposerScreen; verify OK |
+| D7 | App: summaries screen + bar chart | C1, D4 | done | SummariesScreen, BarChart; verify OK |
+| D10 | Seed generator, out/seed-ops.json | A3 | done | 1976 ops, checksum d13912542d600b0c, 1.5s |
+| D9 | App: settings screen | C1, C2 | done | SettingsScreen + 3 section components; verify OK |
 | D2 | i18n refresh after I3 | I3 | todo | |
 | D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
 | D2 | i18n refresh after I4 | I4 | todo | |
-| D13 | README.md, CREDITS.md | - | todo | |
+| D13 | README.md, CREDITS.md | - | doing | CREDITS.md + README.md drafted; fill I5 links/names/ticks & get A OK |
 
 ## Seed generator results (D10)
 | Run | Ops | Checksum (first 16) | Low stock | Time |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
+| 1 | 1976 | d13912542d600b0c | Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal | 1.62 s |
+| 2 | 1976 | d13912542d600b0c | Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal | 1.45 s |
 
 ## Scenario results (D11)
 | Run | Where (in-process / Railway) | PASS | FAIL (ids) |
@@ -45,6 +45,48 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D9 12 Dec 11:42 PM done
+Done: Implemented SettingsScreen.tsx with ProfileAndStockSection.tsx (shop profile field-level errors + changedFieldsOnly, language switcher, default low-stock units), SecuritySection.tsx (Change PIN modal with PIN_CHANGED audit log, conditional biometric toggle, manual lock), and ServerPrivacyDangerSection.tsx (HTTPS/LAN badge, URL save, registration form, privacy indicators, 2-step WIPE confirmation with pending warning).
+Not done: Live phone check (registerDevice and wipeLocalData in domain/index.ts return A5 stubs until A5 lands).
+Next step: Wait for I3 / A6 on origin/main, run npm run task -- sync, then run D2 I3 refresh and D11 scenario scripts.
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run typecheck + npm run lint passed; npm run verify -> running via task done.
+Gotchas: None.
+
+### D10 12 Dec 11:36 PM done
+Done: Implemented packages/seed/src/random.ts, generate.ts, exported generateSeed in index.ts, added packages/seed/test/generate.test.ts, and generated packages/seed/out/seed-ops.json (1976 ops, checksum d13912542d600b0c, low stock: Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal, negativeStock: [], openConflicts: 0). Track B (B13) and Track A (A9) are now unblocked.
+Not done: Nothing for D10.
+Next step: D9 settings screen (apps/mobile/src/features/settings/SettingsScreen.tsx).
+Verify: npm run seed:generate x2 -> identical checksum d13912542d600b0c (1.62s / 1.45s); npx vitest run packages/seed -> 5 passed; npm run verify -> running via task done.
+Gotchas: None.
+
+### D7 12 Dec 11:30 PM done
+Done: Implemented SummariesScreen.tsx (Daily/Monthly Segmented, date navigation + Today chip, totals + cash/UPI/other split, top products, top debtors) and BarChart.tsx (View-based bars, metric Segmented, day tap + View day link, highest day a11y label).
+Not done: Live phone check against seeded data and Home dashboard comparison.
+Next step: D10 seed generator (packages/seed/src/generate.ts, random.ts, test/generate.test.ts, out/seed-ops.json).
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run lint + typecheck passed; npm run verify -> running via task done.
+Gotchas: LIB GOTCHA: eslint react-hooks/purity rejects Date.now() directly during render; initialize todayKey/todayMonthKey inside lazy useState(() => ...).
+
+### D6 12 Dec 11:25 PM done
+Done: Implemented ReminderListScreen.tsx (debtors sorted by balance due, total header, Avatar, MoneyText) and ReminderComposerScreen.tsx (en/kn/hi language chips, UPI switch with settings hint, Last 3/5/10 chips, editable TextInput with Reset text, demo UPI display, Share & Copy).
+Not done: Live phone check on Expo Go / APK.
+Next step: D7 summaries screen + bar chart (apps/mobile/src/features/summaries/SummariesScreen.tsx, BarChart.tsx).
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run verify -> running via task done.
+Gotchas: None.
+
+### D2 12 Dec 11:20 PM done (I2 refresh)
+Done: Synced origin/main (I2a + A3, 92a35fd) and translated all 160 new UI kit/C2/B keys into apps/mobile/src/i18n/en.ts, kn.ts, and hi.ts (575 keys total).
+Not done: Nothing for I2 i18n refresh (next refresh is after I3).
+Next step: D6 reminders list + composer (apps/mobile/src/features/reminders/ReminderListScreen.tsx, ReminderComposerScreen.tsx).
+Verify: npm run i18n:check -> used 262 keys | en missing 0 | kn missing 0 | hi missing 0 | param mismatches 0; npm run verify -> running via task done.
+Gotchas: None.
+
+### D13 12 Dec 10:35 PM half done
+Done: Created CREDITS.md (verified versions and licenses for all 30 direct packages from node_modules, services, icons, synthetic data note, Kulkarni et al. 2014 HLC reference, AI disclosure) and updated README.md with all 12 sections (scoring map, Mermaid diagram, convergence proof, tech stack, testing, privacy, AI link, MIT license).
+Not done: Filling I5 live links (APK, Railway server, live console, demo video), team member names for Tracks A/B/C, ticking PS05 feature checklist items after phone checks, and getting Track A's OK.
+Next step: Wait for I2 (A3 + C1 + C2) on origin/main, then sync and build D2 refresh, D6, D7, D10, D9.
+Verify: npm run verify -> running via task done.
+Gotchas: None.
 
 ### D12 12 Dec 8:10 PM half done
 Done: Created docs/demo/TEST_CASES.md with all 42 manual test cases (OF1-4, SY1-3, ID1-4, CF1-9, LI1-5, IN1-3, AU1-3, RM1-3, SU1-2, PR1-4, US1-2) and synced A1+A2 from origin/main (d5b685c).
