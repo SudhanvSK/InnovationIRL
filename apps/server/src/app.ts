@@ -27,7 +27,7 @@ export function createApp(deps: AppDeps): express.Express {
   app.use(bodyLimitErrorHandler);
 
   app.use(healthRouter(config));
-  app.use(devicesRouter(db));
+  app.use(devicesRouter(db, config));
   app.post('/v1/sync/push', requireDevice(db), pushRateLimit());
   app.use(syncRouter(db));
   app.use(stateRouter(db, config));

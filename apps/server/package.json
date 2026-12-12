@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
-    ".": "./src/app.ts"
+    ".": "./src/app.ts",
+    "./in-process": "./src/sync/inProcessServer.ts"
   },
   "scripts": {
     "dev": "tsx watch --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/index.ts",
