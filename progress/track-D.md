@@ -20,7 +20,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D2 | i18n refresh after I3 | I3 | done | 648 keys in en/kn/hi; 0 missing, 0 mismatches |
 | D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | done | 10 PASS in-process; 22 scenario tests passing (Railway run needs ADMIN_KEY) |
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
-| D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
+| D14 | Demo script, backup plan, Judge Q&A, final slides | - | doing | all 4 deliverables committed; 2 human dry runs pending before stage |
 | D2 | i18n refresh after I4 | I4 | todo | |
 | D13 | README.md, CREDITS.md | - | doing | CREDITS.md + README.md drafted; fill I5 links/names/ticks & get A OK |
 
@@ -47,6 +47,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D14 13 Dec 2:57 AM half done
+Done: Created docs/demo/DEMO_SCRIPT.md (6-minute step-by-step script with exact taps, timings, team roles, pre-demo checklist, and verified D10 seed balances Ramesh Kulkarni ₹800.00, Lakshmi Hiremath ₹2,756.50, Sunflower Oil 1L 1 pc), docs/demo/BACKUP.md (7-case failure decision matrix + 10:00 AM video checklist), docs/qa/JUDGE_QA.md (25 judge Q&As grounded in plan.md 2, 3.1, 4-7 + team explanation checklist), docs/slides/final.md, and 10-slide PDF docs/slides/final.pdf (with embedded architecture.png and sync-push-pull.png).
+Not done: Running two full live dry runs with a stopwatch across Phone A, Phone B, and Console and recording their durations under Dry runs above (plus filling team member names on Slide 10 / README at I5).
+Next step: Complete D2 I4 i18n refresh after I4/B17 lands on main, then finalize D12, D13, and D14 dry-run rows with team on real APKs.
+Verify: Visual PDF check confirmed 10/10 crisp slides (967,873 bytes), 0 em dashes in docs; npm run verify -> running via task done.
+Gotchas: Chrome headless requires --user-data-dir on Windows when a main browser session is running.
 
 ### D2 13 Dec 2:52 AM done (I3 refresh)
 Done: Synced origin/main (A4, A5, A6, HOTFIX-2/3/4, C3-C10, B15-B16), added all 73 new keys (`adjust.*`, `common.change`, `customers.*`, `domain.*`, `entry.*`, `error.*`, `home.*`, `judge.serverUnavailable`, `payment.*`, `sale.*`, `sync.*`) to apps/mobile/src/i18n/en.ts via --fix, and translated all 73 keys into apps/mobile/src/i18n/kn.ts and hi.ts. Also recorded the live Railway 10/10 D11 scenario run under Scenario results.
