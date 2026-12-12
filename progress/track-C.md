@@ -10,7 +10,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | done | PIN/biometric security, SetupScreen, and LockScreen verified on phone |
 | C3 | Home screen | C1 | done | HomeScreen dashboard, banners, and Quick sale implemented |
 | C4 | Customers: list, detail, form, archive | C1 | done | EntryRow, CustomerListScreen, CustomerDetailScreen, CustomerFormScreen implemented |
-| C5 | New sale (the star screen) | C1, C4 | todo | |
+| C5 | New sale (the star screen) | C1, C4 | done | CustomerPicker, ProductTile, SaleCartEditor, NewSaleScreen implemented (timing pending A3) |
 | C7 | Entry detail, void, correct | C5, B15 | todo | |
 | C10 | More menu + polish pass | all C | todo | |
 
@@ -45,6 +45,13 @@ Sketched all 6 core screens:
 Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
+### C5 2026-12-12 22:55 done
+Done: Implemented apps/mobile/src/components/CustomerPicker.tsx, apps/mobile/src/components/ProductTile.tsx, apps/mobile/src/components/SaleCartEditor.tsx, and apps/mobile/src/screens/sale/NewSaleScreen.tsx.
+Not done: 5-tap / under-10-second sale timing (record under C5 sale timing once A3 lands).
+Next step: Run npm run task -- sync, then start C7 (EntryDetailScreen, CorrectEntryScreen).
+Verify: npm run verify -> verify: OK (31 test files, 199 passed).
+Gotchas: Before A3 lands, useProducts/useFrequentProducts return [] and recordSale shows toast "Not implemented yet (A3)".
+
 ### C4 2026-12-12 22:42 done
 Done: Implemented apps/mobile/src/components/EntryRow.tsx, extended apps/mobile/src/screens/customers/CustomerListScreen.tsx, implemented apps/mobile/src/screens/customers/CustomerDetailScreen.tsx, and implemented apps/mobile/src/screens/customers/CustomerFormScreen.tsx.
 Not done: None.
