@@ -26,7 +26,7 @@ export function Fab({ icon, label, onPress }: FabProps) {
         pressed && styles.pressed,
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={26} color={colors.primaryText} />
+      <MaterialCommunityIcons name={icon} size={26} color={colors.primaryText} accessibilityLabel={label ?? icon} />
       {label ? <Text style={styles.label}>{label}</Text> : null}
     </Pressable>
   );

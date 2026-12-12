@@ -73,7 +73,7 @@ export function SyncChip({ status, pendingCount, onPress }: SyncChipProps) {
 
   const pill = (
     <View style={[styles.chip, { borderColor: meta.color }]}>
-      <MaterialCommunityIcons name={meta.icon} size={16} color={meta.color} />
+      <MaterialCommunityIcons name={meta.icon} size={16} color={meta.color} accessibilityLabel={meta.label} />
       <Text style={[styles.label, { color: meta.color }]}>{meta.label}</Text>
     </View>
   );
