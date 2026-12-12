@@ -14,3 +14,18 @@ export * from './lib/ids';
 export * from './lib/time';
 export * from './lib/hash';
 export * from './lib/text';
+
+export * from './fold/types';
+export * from './fold/canonical';
+export * from './fold/foldShop';
+export * from './fold/checksum';
+export * from './validate/validateOp';
+
+export * from './local/sqlDb';
+export * from './local/schema';
+export * from './local/queries';
+export * from './local/engine';
+export * from './local/devFixtures';
+
+export * from './sync/builders';
+export * from './sync/client';

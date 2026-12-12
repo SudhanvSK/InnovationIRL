@@ -13,3 +13,4 @@ apps/server/data/
 .DS_Store
 .claude/settings.local.json
 *.log
+.github/modernize/

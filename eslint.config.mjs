@@ -45,6 +45,8 @@ export default defineConfig([
       'apps/mobile/ios/**',
       '**/dist/**',
       'packages/seed/out/**',
+      '.github/modernize/**',
+      '.claude/**',
     ],
   },
   expoConfig,
