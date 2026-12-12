@@ -12,7 +12,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | done | 6 tests passing |
 | D4 | Reports: daily and monthly summaries | P0 | done | 16 reports tests passing |
 | D8 | App: activity (audit) screen | P0 | done | ActivityScreen, AuditDetailModal, format.ts, Chip |
-| D2 | i18n refresh after I2 | I2 | todo | |
+| D2 | i18n refresh after I2 | I2 | doing | |
 | D6 | App: reminders list + composer | C1, D5 | todo | |
 | D7 | App: summaries screen + bar chart | C1, D4 | todo | |
 | D10 | Seed generator, out/seed-ops.json | A3 | todo | B13 and A9 wait for this |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D2 12 Dec 11:20 PM done (I2 refresh)
+Done: Synced origin/main (I2a + A3, 92a35fd) and translated all 160 new UI kit/C2/B keys into apps/mobile/src/i18n/en.ts, kn.ts, and hi.ts (575 keys total).
+Not done: Nothing for I2 i18n refresh (next refresh is after I3).
+Next step: D6 reminders list + composer (apps/mobile/src/features/reminders/ReminderListScreen.tsx, ReminderComposerScreen.tsx).
+Verify: npm run i18n:check -> used 262 keys | en missing 0 | kn missing 0 | hi missing 0 | param mismatches 0; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D13 12 Dec 10:35 PM half done
 Done: Created CREDITS.md (verified versions and licenses for all 30 direct packages from node_modules, services, icons, synthetic data note, Kulkarni et al. 2014 HLC reference, AI disclosure) and updated README.md with all 12 sections (scoring map, Mermaid diagram, convergence proof, tech stack, testing, privacy, AI link, MIT license).
