@@ -7,7 +7,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 |---|---|---|---|---|
 | B0 | Accounts and tools (Railway, Expo, cloudflared) | - | done | cloudflared 2026.12.0 + eas-cli 28.3.0 verified on D:; Railway KhataSetu ready; Expo Go on Android confirmed |
 | B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
-| B8 | EAS smoke build (about 5:45 PM) | P0 | doing | EAS build FINISHED (cc1a44ad); awaiting install & airplane mode test on 2 phones |
+| B8 | EAS smoke build (about 5:45 PM) | P0 | done | EAS build FINISHED (cc1a44ad); verified on two phones (tag good/b/B8) |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
@@ -21,7 +21,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B15 | App: Receive payment (was C6) | P0 | done | UI complete; real write awaits A3 |
 | B16 | App: Balance adjustment (was C8) | P0 | done | moved from Track C on 12 Dec |
 | B17 | App: Products, detail, form, stock adjust (was C9) | P0 | done | moved from Track C on 12 Dec |
-| B12 | Console "Run scenarios" button | A6, D11 | todo | |
+| B12 | Console "Run scenarios" button | A6, D11 | done | POST /admin/scenarios/run + Console Run scenarios UI & results table; 10/10 PASS verified |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | done | CLI seeding x2 + tunnel/health automated checks pass; live phone fallback rehearsal pending |
 | B14 | Hardening: body limit, headers, push rate limit | B1 | done | |
 | B8 | EAS final build (about 9:00 AM) | I5 | todo | |
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B12 2026-12-13 03:40 done
+Done: Implemented `POST /admin/scenarios/run` in `apps/server/src/routes/admin.ts` (`requireAdmin`, Zod validation for optional `{ only: ['S01'..'S10'] }`, single-run lock returning `409 BAD_REQUEST` `"already running"`, `202 { runId }` immediate response, spawns `packages/scenarios/src/run.ts --url http://127.0.0.1:<port> --admin-key ... --json`, parses stdout line-by-line into `ConsoleEvent` `{ kind: 'scenario', ... }` via `publish()`, and emits a `RUNNER` failure event if the child exits non-zero before emitting any scenario event). Updated `apps/server/public/console.{html,css,js}` with scope selector (`All scenarios (S01-S10)` or `S01`..`S10`), `Run scenarios` button, loading/progress/success/error states, and live `Scenario Runner` table (`ID`, `Title`, `Status`, `Detail`). Added `apps/server/test/scenariosRun.test.ts` (auth/validation, SSE streaming, `409` lock, lock release, and full 10-scenario run) and updated `apps/server/test/console.test.ts`. Also marked `B8` smoke row `done` in the table to match tag `good/b/B8`.
+Not done: Nothing for B12.
+Next step: Run `B8` EAS real build (`I2`) and/or `B8` EAS final build (`I5`, moved to 7:00 AM per `plan.md` / `track-A.md`) when ready.
+Verify: `npm run verify` -> `verify: OK` (`Test Files 40 passed | 1 skipped (41)`, `Tests 272 passed | 1 skipped (273)`).
+Gotchas: `findRepoRoot()` walks up from `__dirname` (`apps/server/src/routes` is 4 levels deep under repo root, so `../../..` pointed to `apps/` instead of the root); spawning `process.execPath` with `node_modules/tsx/dist/cli.mjs` avoids Windows `npx.cmd` `DEP0190` / shell issues.
 
 ### B8 (smoke) 2026-12-13 03:20 half done
 Done: Ran `npm run task -- sync` (fast-forwarded to `9b4070f`, pulling Track A's `app.json` with `owner: "sudhanvsk"` and `extra.eas.projectId: "3b931b06-e70a-489d-bb64-9293df7165f8"`). Verified Expo connection (`@sudhanvsk/khatasetu`) and ran `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile` with D-drive Node `v22.24.0` and `.expo-home`. Build `cc1a44ad-73ae-4c3d-9314-fe5b46ca6392` reached `FINISHED` (`status: FINISHED`, APK artifact `https://expo.dev/artifacts/eas/jE0F0BhhGXKewXwz8COnmSMFMM02nt8UdlrQqIEM2ck.apk`, queue wait `5.3 s`, build duration `8 m 41 s`).

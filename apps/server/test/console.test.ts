@@ -78,6 +78,11 @@ describe('console routes and auth', () => {
     expect(html).toContain('id="checksum-value"');
     expect(html).toContain('id="cnt-replays"');
     expect(html).toContain('id="conflict-list"');
+    expect(html).toContain('id="run-scenarios-btn"');
+    expect(html).toContain('id="scenario-select"');
+    expect(html).toContain('id="scenario-results-body"');
+    expect(html).toContain('id="scenario-status"');
+    expect(html).toContain('id="scenario-error"');
 
     const jsRes = await fetch(`${base}/console/console.js`);
     expect(jsRes.status).toBe(200);

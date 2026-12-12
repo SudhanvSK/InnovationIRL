@@ -8,6 +8,8 @@
   const shopStats = document.getElementById('shop-stats');
   const refreshBtn = document.getElementById('refresh-btn');
   const testEventBtn = document.getElementById('test-event-btn');
+  const scenarioSelect = document.getElementById('scenario-select');
+  const runScenariosBtn = document.getElementById('run-scenarios-btn');
   const statusBadge = document.getElementById('status-badge');
 
   const deviceList = document.getElementById('device-list');
@@ -30,12 +32,22 @@
   const conflictEmpty = document.getElementById('conflict-empty');
   const conflictFeedCountEl = document.getElementById('conflict-feed-count');
 
+  const scenarioStatusEl = document.getElementById('scenario-status');
+  const scenarioErrorEl = document.getElementById('scenario-error');
+  const scenarioEmptyEl = document.getElementById('scenario-empty');
+  const scenarioResultsBody = document.getElementById('scenario-results-body');
+
   let eventSource = null;
   let shops = [];
   let devices = [];
   let events = [];
   let activeFilter = 'all';
   let summaryBaselineAt = 0;
+  let scenarioRunId = null;
+  let scenarioRows = new Map();
+  let scenarioRunning = false;
+  let scenarioExpectedCount = 0;
+  let scenarioRunStartedAt = 0;
 
   const counters = {
     applied: 0,
@@ -223,6 +235,94 @@
     }
   }
 
+  function renderScenarios() {
+    scenarioResultsBody.innerHTML = '';
+    const rows = Array.from(scenarioRows.values()).sort((a, b) =>
+      a.scenarioId < b.scenarioId ? -1 : a.scenarioId > b.scenarioId ? 1 : 0,
+    );
+    scenarioEmptyEl.hidden = rows.length > 0;
+
+    let passCount = 0;
+    let failCount = 0;
+    let runningCount = 0;
+
+    for (const row of rows) {
+      if (row.status === 'pass') passCount += 1;
+      else if (row.status === 'fail') failCount += 1;
+      else runningCount += 1;
+
+      const tr = document.createElement('tr');
+
+      const idTd = document.createElement('td');
+      idTd.className = 'scenario-id';
+      idTd.textContent = row.scenarioId;
+
+      const titleTd = document.createElement('td');
+      titleTd.textContent = row.title;
+
+      const statusTd = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `badge ${row.status}`;
+      badge.textContent = row.status.toUpperCase();
+      statusTd.appendChild(badge);
+
+      const detailTd = document.createElement('td');
+      detailTd.textContent = row.detail;
+
+      tr.appendChild(idTd);
+      tr.appendChild(titleTd);
+      tr.appendChild(statusTd);
+      tr.appendChild(detailTd);
+      scenarioResultsBody.appendChild(tr);
+    }
+
+    const doneCount = passCount + failCount;
+    if (scenarioRunning) {
+      const target = scenarioExpectedCount || rows.length || 10;
+      scenarioStatusEl.className = 'badge running';
+      scenarioStatusEl.textContent = `Running (${doneCount}/${target})`;
+    } else if (rows.length === 0) {
+      scenarioStatusEl.className = 'pill';
+      scenarioStatusEl.textContent = 'Idle';
+    } else if (runningCount > 0) {
+      scenarioStatusEl.className = 'badge running';
+      scenarioStatusEl.textContent = `Running (${doneCount}/${rows.length})`;
+    } else if (failCount > 0) {
+      scenarioStatusEl.className = 'badge revoked';
+      scenarioStatusEl.textContent = `${passCount}/${rows.length} PASS, ${failCount} FAIL`;
+    } else {
+      scenarioStatusEl.className = 'badge live';
+      scenarioStatusEl.textContent = `${passCount}/${rows.length} PASS`;
+    }
+
+    runScenariosBtn.disabled = scenarioRunning;
+    runScenariosBtn.textContent = scenarioRunning ? 'Running...' : 'Run scenarios';
+  }
+
+  function handleScenarioEvent(ev) {
+    if (scenarioRunning && scenarioRunStartedAt > 0 && ev.at < scenarioRunStartedAt && ev.runId !== scenarioRunId) {
+      return;
+    }
+    if (ev.runId !== scenarioRunId) {
+      scenarioRunId = ev.runId;
+      scenarioRows = new Map();
+    }
+    scenarioRows.set(ev.scenarioId, ev);
+
+    if (scenarioRunning) {
+      const values = Array.from(scenarioRows.values());
+      const allTerminal = values.length > 0 && values.every((r) => r.status === 'pass' || r.status === 'fail');
+      if (ev.scenarioId === 'RUNNER' && ev.status === 'fail') {
+        scenarioRunning = false;
+        scenarioErrorEl.textContent = ev.detail;
+        scenarioErrorEl.hidden = false;
+      } else if (allTerminal && values.length >= (scenarioExpectedCount || 1)) {
+        scenarioRunning = false;
+      }
+    }
+    renderScenarios();
+  }
+
   function handleIncomingEvent(ev) {
     events.unshift(ev);
     if (events.length > 200) events.length = 200;
@@ -232,6 +332,9 @@
     }
     if (ev.kind === 'device') {
       void loadDevices(shopSelect.value);
+    }
+    if (ev.kind === 'scenario') {
+      handleScenarioEvent(ev);
     }
 
     if (ev.at > summaryBaselineAt) {
@@ -294,8 +397,13 @@
       eventSource = null;
     }
     events = [];
+    if (!scenarioRunning) {
+      scenarioRunId = null;
+      scenarioRows = new Map();
+    }
     renderFeed();
     renderConflicts();
+    renderScenarios();
     if (!code) {
       setStatus('No shop', false);
       return;
@@ -382,6 +490,58 @@
       body: JSON.stringify({ shopCode: shopSelect.value }),
     });
     if (res.status === 404) testEventBtn.hidden = true;
+  });
+
+  runScenariosBtn.addEventListener('click', async () => {
+    scenarioErrorEl.hidden = true;
+    const scope = scenarioSelect.value;
+    let payload = {};
+    let expected = 10;
+    if (scope !== 'all') {
+      if (!/^S(0[1-9]|10)$/.test(scope)) {
+        scenarioErrorEl.textContent = 'Invalid scenario selection.';
+        scenarioErrorEl.hidden = false;
+        return;
+      }
+      payload = { only: [scope] };
+      expected = 1;
+    }
+
+    scenarioRunning = true;
+    scenarioExpectedCount = expected;
+    scenarioRunStartedAt = Date.now();
+    scenarioRunId = null;
+    scenarioRows = new Map();
+    renderScenarios();
+
+    try {
+      const res = await fetch('/admin/scenarios/run', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) {
+        scenarioRunning = false;
+        renderScenarios();
+        await loadShops();
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        scenarioRunning = false;
+        scenarioErrorEl.textContent = data?.error?.message || `Failed to start scenario runner (HTTP ${res.status})`;
+        scenarioErrorEl.hidden = false;
+        renderScenarios();
+        return;
+      }
+      if (data?.runId) scenarioRunId = data.runId;
+      renderScenarios();
+    } catch {
+      scenarioRunning = false;
+      scenarioErrorEl.textContent = 'Network error starting scenario runner.';
+      scenarioErrorEl.hidden = false;
+      renderScenarios();
+    }
   });
 
   setInterval(() => {
