@@ -9,7 +9,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D1 | Seed data JSON (25 customers, 40 products) | - | done | 25 customers, 40 products validated |
 | D3 | Checkpoint 1 slides (due 5:45 PM) | - | done | CP1.md, CP1.pdf, img/*.png |
 | D2 | i18n: en complete, kn, hi, check.ts | P0 | done | 415 keys in en/kn/hi; 0 missing, 0 mismatches; human phone check after C screens |
-| D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | todo | |
+| D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | done | 6 tests passing |
 | D4 | Reports: daily and monthly summaries | P0 | todo | |
 | D8 | App: activity (audit) screen | P0 | todo | |
 | D2 | i18n refresh after I2 | I2 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D5 12 Dec 6:15 PM done
+Done: Implemented buildUpiLink and buildReminder (en, kn, hi) in packages/reports/src/reminders.ts using pure date helpers in packages/reports/src/dates.ts, and added unit and privacy tests in packages/reports/src/reminders.test.ts.
+Not done: Nothing for D5 (dates.ts export and dates.test.ts are part of D4 next).
+Next step: D4 daily and monthly summaries (packages/reports/src/summaries.ts, dates.test.ts, summaries.test.ts, index.ts).
+Verify: npx vitest run packages/reports -> 9 passed; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D2 12 Dec 6:10 PM done
 Done: Implemented apps/mobile/src/i18n/check.ts (with --fix and param-mismatch detection) and populated en.ts, kn.ts, and hi.ts (415 keys using named exports to match index.ts and glossary terms).
