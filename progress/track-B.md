@@ -13,7 +13,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
 | B5 | GET /v1/state/summary | A2 | done | |
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
-| B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
+| B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | done | 3-column layout verified via tests; screenshot description in handoff note |
 | B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
 | B11 | App: Conflict inbox + detail | P0 | done | |
@@ -57,6 +57,14 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B6 2026-12-12 22:54 done
+Done: Added `GET /console/api/devices?shop=CODE` (returns `id`, `name`, `is_simulator`, `last_seen_at`, `revoked_at`, never `token_hash`) and `GET /console/api/summary?shop=CODE` (reusing `buildStateSummary` from B5) in `apps/server/src/routes/console.ts`; upgraded `apps/server/public/console.{html,css,js}` to the 3-column Console v2 layout; and expanded `apps/server/test/console.test.ts`.
+UI description (screenshot unavailable in CLI): Top bar with title and Live/Disconnected status pill; shop selector toolbar with Refresh and dev Send test event buttons; Left column: Devices panel with count pill, relative `last seen <N> s ago` timer, `SIM`/`Revoked` badges; Center column: Live Event Feed with `All`/`Applied`/`Duplicates`/`Rejected`/`Conflicts` filter buttons, color-coded rows, and pulse animation on incoming live events, showing server-masked summaries via `textContent`; Right column: 48px monospace State Checksum (first 8 hex chars + `@ seq N`), 5 sync counters (`Ops applied`, `Duplicates blocked`, `Rejected`, `Open conflicts`, `Replays blocked`), and dedicated Conflict Feed panel.
+Not done: Nothing for B6.
+Next step: Start B7 (`POST /admin/devices/:id/revoke`, `POST /v1/dev/simulate`, `apps/server/test/simulate.test.ts`).
+Verify: `npm run verify` -> `verify: OK` (32 test files, 201 passed).
+Gotchas: None.
 
 ### B5 2026-12-12 22:45 done
 Done: Implemented `GET /v1/state/summary` with `requireDevice(db)` calling `buildStateSummary(db, shopId)` in `apps/server/src/routes/state.ts`, and added `apps/server/test/state.test.ts` verifying 401 without token, valid `StateSummary` with `maxSeq === 0` for a fresh shop, and updated `maxSeq === 1` / counts after pushing an op.
