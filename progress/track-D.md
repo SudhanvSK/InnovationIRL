@@ -15,7 +15,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D2 | i18n refresh after I2 | I2 | done | 575 keys in en/kn/hi; 0 missing, 0 mismatches |
 | D6 | App: reminders list + composer | C1, D5 | done | ReminderListScreen, ReminderComposerScreen; verify OK |
 | D7 | App: summaries screen + bar chart | C1, D4 | done | SummariesScreen, BarChart; verify OK |
-| D10 | Seed generator, out/seed-ops.json | A3 | todo | B13 and A9 wait for this |
+| D10 | Seed generator, out/seed-ops.json | A3 | done | 1976 ops, checksum d13912542d600b0c, 1.5s |
 | D9 | App: settings screen | C1, C2 | todo | |
 | D2 | i18n refresh after I3 | I3 | todo | |
 | D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
@@ -27,8 +27,8 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 ## Seed generator results (D10)
 | Run | Ops | Checksum (first 16) | Low stock | Time |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
+| 1 | 1976 | d13912542d600b0c | Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal | 1.62 s |
+| 2 | 1976 | d13912542d600b0c | Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal | 1.45 s |
 
 ## Scenario results (D11)
 | Run | Where (in-process / Railway) | PASS | FAIL (ids) |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D10 12 Dec 11:36 PM done
+Done: Implemented packages/seed/src/random.ts, generate.ts, exported generateSeed in index.ts, added packages/seed/test/generate.test.ts, and generated packages/seed/out/seed-ops.json (1976 ops, checksum d13912542d600b0c, low stock: Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal, negativeStock: [], openConflicts: 0). Track B (B13) and Track A (A9) are now unblocked.
+Not done: Nothing for D10.
+Next step: D9 settings screen (apps/mobile/src/features/settings/SettingsScreen.tsx).
+Verify: npm run seed:generate x2 -> identical checksum d13912542d600b0c (1.62s / 1.45s); npx vitest run packages/seed -> 5 passed; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D7 12 Dec 11:30 PM done
 Done: Implemented SummariesScreen.tsx (Daily/Monthly Segmented, date navigation + Today chip, totals + cash/UPI/other split, top products, top debtors) and BarChart.tsx (View-based bars, metric Segmented, day tap + View day link, highest day a11y label).
