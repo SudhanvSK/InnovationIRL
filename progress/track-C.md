@@ -11,7 +11,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | C3 | Home screen | C1 | done | HomeScreen dashboard, banners, and Quick sale implemented |
 | C4 | Customers: list, detail, form, archive | C1 | done | EntryRow, CustomerListScreen, CustomerDetailScreen, CustomerFormScreen implemented |
 | C5 | New sale (the star screen) | C1, C4 | done | CustomerPicker, ProductTile, SaleCartEditor, NewSaleScreen implemented (timing pending A3) |
-| C7 | Entry detail, void, correct | C5, B15 | todo | |
+| C7 | Entry detail, void, correct | C5, B15 | done | EntryDetailScreen and CorrectEntryScreen implemented |
 | C10 | More menu + polish pass | all C | todo | |
 
 Moved to Track B on 12 Dec by Track A (HOTFIX): C6 receive payment (now B15), C8 balance adjustment (B16), C9 products (B17). Folders `screens/payment/`, `screens/adjust/`, `screens/products/` now belong to Track B. C5 still builds `CustomerPicker` with an `allowWalkIn` prop (B15 uses it).
@@ -45,6 +45,13 @@ Sketched all 6 core screens:
 Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
+### C7 2026-12-12 23:08 done
+Done: Implemented apps/mobile/src/screens/entries/EntryDetailScreen.tsx and apps/mobile/src/screens/entries/CorrectEntryScreen.tsx.
+Not done: Live void/correct flow on phone activates when A3 lands getEntry/voidEntry/correctEntry.
+Next step: Run npm run task -- sync, then start C10 (MoreScreen + polish pass across Track C files).
+Verify: npm run verify -> verify: OK (31 test files, 199 passed).
+Gotchas: Payment entry amountPaise is signed negative in ledger fold, so EntryDetailScreen displays Math.abs(amountPaise) for payments and CorrectEntryScreen prefills AmountInput with Math.abs(entry.amountPaise).
+
 ### C5 2026-12-12 22:55 done
 Done: Implemented apps/mobile/src/components/CustomerPicker.tsx, apps/mobile/src/components/ProductTile.tsx, apps/mobile/src/components/SaleCartEditor.tsx, and apps/mobile/src/screens/sale/NewSaleScreen.tsx.
 Not done: 5-tap / under-10-second sale timing (record under C5 sale timing once A3 lands).
