@@ -1,1 +1,402 @@
-[]
+[
+  {
+    "key": "p01",
+    "name": "Sona Masoori Rice",
+    "unit": "kg",
+    "priceRupees": 62,
+    "openingStock": 100,
+    "lowStock": 20,
+    "category": "Grains",
+    "popularity": 5
+  },
+  {
+    "key": "p02",
+    "name": "Toor Dal",
+    "unit": "kg",
+    "priceRupees": 165,
+    "openingStock": 30,
+    "lowStock": 5,
+    "category": "Pulses",
+    "popularity": 5
+  },
+  {
+    "key": "p03",
+    "name": "Sugar",
+    "unit": "kg",
+    "priceRupees": 46,
+    "openingStock": 50,
+    "lowStock": 10,
+    "category": "Essentials",
+    "popularity": 5
+  },
+  {
+    "key": "p04",
+    "name": "Sunflower Oil 1L",
+    "unit": "pcs",
+    "priceRupees": 155,
+    "openingStock": 24,
+    "lowStock": 3,
+    "category": "Oil",
+    "popularity": 4
+  },
+  {
+    "key": "p05",
+    "name": "Groundnut Oil 1L",
+    "unit": "pcs",
+    "priceRupees": 190,
+    "openingStock": 12,
+    "lowStock": 3,
+    "category": "Oil",
+    "popularity": 3
+  },
+  {
+    "key": "p06",
+    "name": "Wheat Atta 5kg",
+    "unit": "pcs",
+    "priceRupees": 285,
+    "openingStock": 15,
+    "lowStock": 3,
+    "category": "Grains",
+    "popularity": 3
+  },
+  {
+    "key": "p07",
+    "name": "Jowar",
+    "unit": "kg",
+    "priceRupees": 48,
+    "openingStock": 40,
+    "lowStock": 8,
+    "category": "Grains",
+    "popularity": 4
+  },
+  {
+    "key": "p08",
+    "name": "Ragi",
+    "unit": "kg",
+    "priceRupees": 55,
+    "openingStock": 25,
+    "lowStock": 5,
+    "category": "Grains",
+    "popularity": 3
+  },
+  {
+    "key": "p09",
+    "name": "Moong Dal",
+    "unit": "kg",
+    "priceRupees": 130,
+    "openingStock": 15,
+    "lowStock": 3,
+    "category": "Pulses",
+    "popularity": 2
+  },
+  {
+    "key": "p10",
+    "name": "Chana Dal",
+    "unit": "kg",
+    "priceRupees": 95,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Pulses",
+    "popularity": 3
+  },
+  {
+    "key": "p11",
+    "name": "Urad Dal",
+    "unit": "kg",
+    "priceRupees": 140,
+    "openingStock": 15,
+    "lowStock": 3,
+    "category": "Pulses",
+    "popularity": 2
+  },
+  {
+    "key": "p12",
+    "name": "Poha",
+    "unit": "kg",
+    "priceRupees": 60,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Grains",
+    "popularity": 4
+  },
+  {
+    "key": "p13",
+    "name": "Bombay Rava",
+    "unit": "kg",
+    "priceRupees": 52,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Grains",
+    "popularity": 3
+  },
+  {
+    "key": "p14",
+    "name": "Salt 1kg",
+    "unit": "pcs",
+    "priceRupees": 28,
+    "openingStock": 30,
+    "lowStock": 6,
+    "category": "Essentials",
+    "popularity": 4
+  },
+  {
+    "key": "p15",
+    "name": "Turmeric Powder 100g",
+    "unit": "pcs",
+    "priceRupees": 35,
+    "openingStock": 20,
+    "lowStock": 5,
+    "category": "Spices",
+    "popularity": 2
+  },
+  {
+    "key": "p16",
+    "name": "Chilli Powder 100g",
+    "unit": "pcs",
+    "priceRupees": 45,
+    "openingStock": 20,
+    "lowStock": 5,
+    "category": "Spices",
+    "popularity": 3
+  },
+  {
+    "key": "p17",
+    "name": "Jaggery",
+    "unit": "kg",
+    "priceRupees": 70,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Essentials",
+    "popularity": 3
+  },
+  {
+    "key": "p18",
+    "name": "Tea Powder 250g",
+    "unit": "pcs",
+    "priceRupees": 130,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Essentials",
+    "popularity": 4
+  },
+  {
+    "key": "p19",
+    "name": "Coffee Powder 100g",
+    "unit": "pcs",
+    "priceRupees": 95,
+    "openingStock": 12,
+    "lowStock": 3,
+    "category": "Essentials",
+    "popularity": 2
+  },
+  {
+    "key": "p20",
+    "name": "Milk 500ml",
+    "unit": "pcs",
+    "priceRupees": 28,
+    "openingStock": 40,
+    "lowStock": 10,
+    "category": "Dairy",
+    "popularity": 5
+  },
+  {
+    "key": "p21",
+    "name": "Curd 500g",
+    "unit": "pcs",
+    "priceRupees": 30,
+    "openingStock": 20,
+    "lowStock": 5,
+    "category": "Dairy",
+    "popularity": 3
+  },
+  {
+    "key": "p22",
+    "name": "Glucose Biscuits",
+    "unit": "pcs",
+    "priceRupees": 10,
+    "openingStock": 60,
+    "lowStock": 12,
+    "category": "Snacks",
+    "popularity": 5
+  },
+  {
+    "key": "p23",
+    "name": "Cream Biscuits",
+    "unit": "pcs",
+    "priceRupees": 30,
+    "openingStock": 30,
+    "lowStock": 6,
+    "category": "Snacks",
+    "popularity": 3
+  },
+  {
+    "key": "p24",
+    "name": "Instant Noodles",
+    "unit": "pcs",
+    "priceRupees": 14,
+    "openingStock": 60,
+    "lowStock": 12,
+    "category": "Snacks",
+    "popularity": 4
+  },
+  {
+    "key": "p25",
+    "name": "Bread",
+    "unit": "pcs",
+    "priceRupees": 45,
+    "openingStock": 15,
+    "lowStock": 4,
+    "category": "Snacks",
+    "popularity": 4
+  },
+  {
+    "key": "p26",
+    "name": "Eggs",
+    "unit": "pcs",
+    "priceRupees": 7,
+    "openingStock": 120,
+    "lowStock": 30,
+    "category": "Dairy",
+    "popularity": 4
+  },
+  {
+    "key": "p27",
+    "name": "Onion",
+    "unit": "kg",
+    "priceRupees": 40,
+    "openingStock": 50,
+    "lowStock": 10,
+    "category": "Vegetables",
+    "popularity": 5
+  },
+  {
+    "key": "p28",
+    "name": "Potato",
+    "unit": "kg",
+    "priceRupees": 35,
+    "openingStock": 40,
+    "lowStock": 8,
+    "category": "Vegetables",
+    "popularity": 4
+  },
+  {
+    "key": "p29",
+    "name": "Coconut Oil 500ml",
+    "unit": "pcs",
+    "priceRupees": 130,
+    "openingStock": 12,
+    "lowStock": 3,
+    "category": "Oil",
+    "popularity": 2
+  },
+  {
+    "key": "p30",
+    "name": "Detergent Powder 1kg",
+    "unit": "pcs",
+    "priceRupees": 140,
+    "openingStock": 15,
+    "lowStock": 3,
+    "category": "Household",
+    "popularity": 3
+  },
+  {
+    "key": "p31",
+    "name": "Washing Bar Soap",
+    "unit": "pcs",
+    "priceRupees": 22,
+    "openingStock": 40,
+    "lowStock": 8,
+    "category": "Household",
+    "popularity": 3
+  },
+  {
+    "key": "p32",
+    "name": "Bath Soap",
+    "unit": "pcs",
+    "priceRupees": 38,
+    "openingStock": 40,
+    "lowStock": 8,
+    "category": "Personal care",
+    "popularity": 3
+  },
+  {
+    "key": "p33",
+    "name": "Toothpaste 100g",
+    "unit": "pcs",
+    "priceRupees": 60,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Personal care",
+    "popularity": 2
+  },
+  {
+    "key": "p34",
+    "name": "Agarbatti Pack",
+    "unit": "pack",
+    "priceRupees": 30,
+    "openingStock": 30,
+    "lowStock": 5,
+    "category": "Household",
+    "popularity": 2
+  },
+  {
+    "key": "p35",
+    "name": "Matchbox",
+    "unit": "pcs",
+    "priceRupees": 2,
+    "openingStock": 100,
+    "lowStock": 20,
+    "category": "Household",
+    "popularity": 3
+  },
+  {
+    "key": "p36",
+    "name": "Candles Pack",
+    "unit": "pack",
+    "priceRupees": 20,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Household",
+    "popularity": 1
+  },
+  {
+    "key": "p37",
+    "name": "Potato Chips",
+    "unit": "pcs",
+    "priceRupees": 20,
+    "openingStock": 40,
+    "lowStock": 8,
+    "category": "Snacks",
+    "popularity": 3
+  },
+  {
+    "key": "p38",
+    "name": "Sabudana",
+    "unit": "kg",
+    "priceRupees": 90,
+    "openingStock": 10,
+    "lowStock": 2,
+    "category": "Grains",
+    "popularity": 1
+  },
+  {
+    "key": "p39",
+    "name": "Groundnuts",
+    "unit": "kg",
+    "priceRupees": 140,
+    "openingStock": 15,
+    "lowStock": 3,
+    "category": "Essentials",
+    "popularity": 2
+  },
+  {
+    "key": "p40",
+    "name": "Mustard Seeds 100g",
+    "unit": "pcs",
+    "priceRupees": 20,
+    "openingStock": 20,
+    "lowStock": 4,
+    "category": "Spices",
+    "popularity": 2
+  }
+]

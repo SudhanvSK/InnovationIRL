@@ -6,7 +6,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
 | D0 | Setup, read plan | - | done | verify: OK; phone check by human |
-| D1 | Seed data JSON (25 customers, 40 products) | - | todo | write in <drive>:\hackignite-scratch until the repo exists |
+| D1 | Seed data JSON (25 customers, 40 products) | - | done | 25 customers, 40 products validated |
 | D3 | Checkpoint 1 slides (due 5:45 PM) | - | todo | |
 | D2 | i18n: en complete, kn, hi, check.ts | P0 | todo | |
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D1 12 Dec 6:02 PM done
+Done: Added packages/seed/data/customers.json (25 synthetic Hubballi customers) and packages/seed/data/products.json (40 retail products), and extended packages/seed/test/seed-data.test.ts with schema, uniqueness, and fixture assertions.
+Not done: Nothing for D1.
+Next step: D3 Checkpoint 1 slides (docs/slides/CP1.md, CP1.pdf, img/*.png).
+Verify: npx vitest run packages/seed -> 3 passed; npm run verify -> verify: OK (65 passed).
+Gotchas: None.
 
 ### D0 12 Dec 6:00 PM done
 Done: Verified Node v22.24.0, git v2.52.0, khata.track=D, branch track/d, synced origin/main (b89604b), read AGENTS.md, docs/tracks/track-D.md, docs/LIBRARY_NOTES.md, and plan.md sections 1, 2, 5, 7.3, 8.4 to 8.9, 15.
