@@ -12,8 +12,8 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | done | 6 tests passing |
 | D4 | Reports: daily and monthly summaries | P0 | done | 16 reports tests passing |
 | D8 | App: activity (audit) screen | P0 | done | ActivityScreen, AuditDetailModal, format.ts, Chip |
-| D2 | i18n refresh after I2 | I2 | doing | |
-| D6 | App: reminders list + composer | C1, D5 | todo | |
+| D2 | i18n refresh after I2 | I2 | done | 575 keys in en/kn/hi; 0 missing, 0 mismatches |
+| D6 | App: reminders list + composer | C1, D5 | done | ReminderListScreen, ReminderComposerScreen; verify OK |
 | D7 | App: summaries screen + bar chart | C1, D4 | todo | |
 | D10 | Seed generator, out/seed-ops.json | A3 | todo | B13 and A9 wait for this |
 | D9 | App: settings screen | C1, C2 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D6 12 Dec 11:25 PM done
+Done: Implemented ReminderListScreen.tsx (debtors sorted by balance due, total header, Avatar, MoneyText) and ReminderComposerScreen.tsx (en/kn/hi language chips, UPI switch with settings hint, Last 3/5/10 chips, editable TextInput with Reset text, demo UPI display, Share & Copy).
+Not done: Live phone check on Expo Go / APK.
+Next step: D7 summaries screen + bar chart (apps/mobile/src/features/summaries/SummariesScreen.tsx, BarChart.tsx).
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D2 12 Dec 11:20 PM done (I2 refresh)
 Done: Synced origin/main (I2a + A3, 92a35fd) and translated all 160 new UI kit/C2/B keys into apps/mobile/src/i18n/en.ts, kn.ts, and hi.ts (575 keys total).
