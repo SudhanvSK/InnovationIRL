@@ -14,7 +14,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | done | commit P0.7 |
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | done | pushed main, track/b, track/c, track/d and tags at 5:30 PM |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
-| A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | todo | |
+| A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | doing | |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | todo | |
 | A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | todo | |
 | I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | |
