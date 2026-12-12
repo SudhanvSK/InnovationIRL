@@ -1,5 +1,6 @@
 // Hindi strings (Track D). Missing keys fall back to English.
 export const hi: Record<string, string> = {
+  "activity.action": "कार्रवाई",
   "activity.after": "बाद में",
   "activity.before": "पहले",
   "activity.catAdjustments": "समायोजन",

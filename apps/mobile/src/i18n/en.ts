@@ -1,5 +1,6 @@
 // English strings (Track D owns this file). Keys: <area>.<name>, one key per line, sorted by key.
 export const en: Record<string, string> = {
+  "activity.action": "Action",
   "activity.after": "After",
   "activity.before": "Before",
   "activity.catAdjustments": "Adjustments",

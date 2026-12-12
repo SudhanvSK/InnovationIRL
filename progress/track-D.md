@@ -11,7 +11,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D2 | i18n: en complete, kn, hi, check.ts | P0 | done | 415 keys in en/kn/hi; 0 missing, 0 mismatches; human phone check after C screens |
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | done | 6 tests passing |
 | D4 | Reports: daily and monthly summaries | P0 | done | 16 reports tests passing |
-| D8 | App: activity (audit) screen | P0 | todo | |
+| D8 | App: activity (audit) screen | P0 | done | ActivityScreen, AuditDetailModal, format.ts, Chip |
 | D2 | i18n refresh after I2 | I2 | todo | |
 | D6 | App: reminders list + composer | C1, D5 | todo | |
 | D7 | App: summaries screen + bar chart | C1, D4 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D8 12 Dec 6:25 PM done
+Done: Implemented apps/mobile/src/features/activity/ActivityScreen.tsx, AuditDetailModal.tsx, format.ts, and local helper apps/mobile/src/features/common/Chip.tsx; added activity.action to i18n en/kn/hi.
+Not done: Live phone check of filters and before/after table pending A3 audit query and C screens.
+Next step: Wait for I2 (A3 + C1 kit) on origin/main, run npm run task -- sync, then do D2 refresh, D6, D7, D10, D9 in order (or D12 TEST_CASES.md if waiting on I2).
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run verify -> verify: OK (78 passed).
+Gotchas: None.
 
 ### D4 12 Dec 6:20 PM done
 Done: Implemented getDailySummary and getMonthlySummary in packages/reports/src/summaries.ts, exported dates.ts in packages/reports/src/index.ts, added insertLineRow in testRows.ts, and added dates.test.ts and summaries.test.ts.

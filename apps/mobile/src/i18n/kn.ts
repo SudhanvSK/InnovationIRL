@@ -1,5 +1,6 @@
 // Kannada strings (Track D). Missing keys fall back to English.
 export const kn: Record<string, string> = {
+  "activity.action": "ಕ್ರಿಯೆ",
   "activity.after": "ನಂತರ",
   "activity.before": "ಮೊದಲು",
   "activity.catAdjustments": "ಹೊಂದಾಣಿಕೆಗಳು",
