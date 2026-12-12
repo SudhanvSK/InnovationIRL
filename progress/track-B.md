@@ -17,7 +17,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
 | B11 | App: Conflict inbox + detail | P0 | done | |
-| B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
+| B7 | Admin revoke + POST /v1/dev/simulate | A2 | done | |
 | B15 | App: Receive payment (was C6) | P0 | todo | moved from Track C on 12 Dec; spec in docs/tracks/track-B.md |
 | B16 | App: Balance adjustment (was C8) | P0 | todo | moved from Track C on 12 Dec |
 | B17 | App: Products, detail, form, stock adjust (was C9) | P0 | todo | moved from Track C on 12 Dec |
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B7 2026-12-12 23:07 done
+Done: Implemented `POST /admin/devices/:id/revoke` in `apps/server/src/routes/admin.ts` (404 when missing, sets `revoked_at`, publishes `device` `revoked` event; `requireDevice` returns 403 on revoked tokens); implemented `POST /v1/dev/simulate` in `apps/server/src/routes/simulate.ts` (checks `config.allowSimulation` and `shops.allow_simulation`, validates `SimulateRequest`, creates/reuses shop simulator `dsim...` device, builds ops for all 5 `SimulateKind` cases, processes via `processOps`); and added `apps/server/test/simulate.test.ts` (6 tests).
+Not done: Nothing for B7.
+Next step: Start B15 (`apps/mobile/src/screens/payment/NewPaymentScreen.tsx`).
+Verify: `npm run verify` -> `verify: OK` (33 test files, 207 passed).
+Gotchas: None.
 
 ### B6 2026-12-12 22:54 done
 Done: Added `GET /console/api/devices?shop=CODE` (returns `id`, `name`, `is_simulator`, `last_seen_at`, `revoked_at`, never `token_hash`) and `GET /console/api/summary?shop=CODE` (reusing `buildStateSummary` from B5) in `apps/server/src/routes/console.ts`; upgraded `apps/server/public/console.{html,css,js}` to the 3-column Console v2 layout; and expanded `apps/server/test/console.test.ts`.
