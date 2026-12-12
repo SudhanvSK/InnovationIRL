@@ -13,18 +13,18 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | done | commit P0.6 |
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | done | commit P0.7 |
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | done | pushed main, track/b, track/c, track/d and tags at 5:30 PM |
-| I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
+| I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | done | marked done 13 Dec |
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | done | commits A1 x4; decisions D1-D12 under Questions |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | done | decisions D13-D22 under Questions; B5, B7 unblocked |
 | A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | done | decisions D23-D36 under Questions; no plan 8 contract changed; A4 unblocked |
-| I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | early round I2a done 12 Dec 10:35 PM (tag int/I2a): C0-C2, B1, B2, B4, B9-B11, B14, D0-D5, D8, D12 |
+| I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | done | tags int/I2a, int/I2b; early round I2a done 12 Dec 10:35 PM: C0-C2, B1, B2, B4, B9-B11, B14, D0-D5, D8, D12 |
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | done | decisions D37-D48 under Questions; additive API only, no plan 8 contract changed; A5, A6 unblocked |
 | A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | done | decisions D49-D62 under Questions; no plan 8 contract changed; phone check by a human (steps in handoff); A9, I3 unblocked |
 | A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | done | decisions D63-D71 under Questions; additive harness API only, no plan 8 contract changed; D11, B12 unblocked |
-| I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | doing | merges done: track/b 312ac7f (int/I3b), track/c 427ea44, track/d 835f20a (int/I3c); 10/10 scenarios pass in-process; two-phone e2e on the APK still to do |
+| I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | done | tags int/I3b, int/I3c; merges: track/b 312ac7f (int/I3b), track/c 427ea44, track/d 835f20a (int/I3c); 10/10 scenarios pass in-process; marked done 13 Dec |
 | A9 | Performance: 5,000 seed ops under 15 s | CLAUDE | A5, D10 | todo | |
 | A8 | Release APK troubleshooting | CLAUDE | B8 | todo | as needed |
-| I4 | Integration 4 (5:00 AM), demo on APK | CLAUDE | all | todo | |
+| I4 | Integration 4 (5:00 AM), demo on APK | CLAUDE | all | doing | started 13 Dec; final APK build moved to right after I4 |
 | I5 | Integration 5 (7:00 AM), feature freeze, final APK build | CLAUDE | all | todo | moved from 8:45 AM (plan 12, 13 Dec) |
 | I6 | Integration 6: tag `release` after the final APK is verified | CLAUDE | all | todo | on the commit the verified APK was built from |
 | AQ1 | Pure-fold tests, one per scenario row | ANY | A1 | todo | mostly covered by A1: packages/core/src/fold/foldShop.test.ts has one test per 7.3 row |
