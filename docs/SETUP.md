@@ -33,14 +33,14 @@ git clone https://github.com/SudhanvSK/InnovationIRL.git hackignite
 cd hackignite
 git checkout track/b        # your branch: track/b, track/c or track/d. Track A stays on main.
 git config khata.track B    # your letter: A, B, C or D
-git config user.name "<your name>"
-git config user.email "<your GitHub email>"   # set your own name and email: every commit is made as you
+git config user.name "<your GitHub username>"     # the personal account you registered with the organisers
+git config user.email "<that account's email>"   # the organisers check commit authors
 npm ci
 npm run verify
 ```
-Set your own git name and email (above) before the first commit. Commits carry no AI attribution lines (no `Co-Authored-By`, no "Generated with"); turn attribution off in your agent tool if it adds them (Claude Code: `.claude/settings.local.json` with `"includeCoAuthoredBy": false` and `"attribution": { "commit": "", "pr": "" }`).
+Set your git name and email (above) to the personal GitHub account you registered with the organisers, before the first commit. Push with that same account: if Git Credential Manager is signed in to another account, run `cmdkey /delete:LegacyGeneric:target=git:https://github.com` and push again to log in. Commits carry no AI attribution lines (no `Co-Authored-By`, no "Generated with"); turn attribution off in your agent tool if it adds them (Claude Code: `.claude/settings.local.json` with `"includeCoAuthoredBy": false` and `"attribution": { "commit": "", "pr": "" }`).
 Expected: `verify: OK` at the end (1 to 2 minutes). `npm ci` also installs the commit hook: `git config core.hooksPath` must print `.githooks`.
-The first `git push` opens a browser window to log in to GitHub (Git Credential Manager). Use your own GitHub account; Track A adds you to the repo.
+The first `git push` opens a browser window to log in to GitHub (Git Credential Manager). Use the personal GitHub account you registered with the organisers; it must be a collaborator on the repo (accept the invite first).
 
 ## 3. Environment files
 ```

@@ -31,7 +31,7 @@ Repo path on every laptop: a folder named `hackignite` at the root of a drive (`
 - Commit only with `npm run task -- done <TASKID> "<what you did>"`. It runs verify, stages only your track's files, commits with the task ID, tags a known-good point and pushes.
 - Never use `--no-verify`, `git push --force`, `git rebase`, or `git reset` yourself, and never commit to `main` (Track A excepted). To undo, use `npm run task -- rollback` (see docs/RECOVERY.md).
 - Commit messages start with the task ID, for example `C5: new sale screen with cart`.
-- No AI attribution: never add `Co-Authored-By`, "Generated with ..." or any other AI attribution line to commit messages or PR text. Commit as the git `user.name` and `user.email` set on your laptop (your own account). Never change the git identity config and never use `--author`. If no identity is set, STOP and ask the human.
+- No AI attribution: never add `Co-Authored-By`, "Generated with ..." or any other AI attribution line to commit messages or PR text. Commit and push only with the personal GitHub account you registered with the organisers: set `git config user.name` and `git config user.email` in your clone to that account's username and email (the organisers check commit authors). Agents never change the git identity config and never use `--author`. If no identity is set, STOP and ask the human.
 
 ## 6. Secrets and privacy
 - Never commit secrets: `.env` files, admin keys, shop join secrets, device tokens, AI provider keys, keystores. Only `.env.example` with placeholder values is committed.
