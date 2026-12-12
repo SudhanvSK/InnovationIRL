@@ -58,6 +58,9 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 ## Handoff notes
 (newest first)
 
+### HOTFIX by Track A 2026-12-13 done
+Done: JudgeScreen.tsx: fetchServerSummary() is real since A5; null now means offline (Force offline included), not connected, or server unreachable. The note and toast use the new key `judge.serverUnavailable` ("Server not reachable (offline or not connected)") instead of `judge.notYet`. Nothing else changed.
+
 ### B16 2026-12-12 23:20 done
 Done: Implemented `apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx` using `@/components/ui`, `@/data` (`useCustomer`, `useCustomers`), and `@/domain` (`adjustBalance`). Supports `customerId` param (plus customer picker fallback if absent), current balance display, Segmented mode (`Set balance to` with 0 allowed + advance negative switch, and `Add or reduce` with `+/-`), live preview (`{before} -> {after} ({delta})`), `No change` guard disabling Save, reason chips (`Matched with paper book`, `Opening balance`, `Discount given`, `Other` with custom `TextField`), loading state, light haptic + toast on `ok`, and error banner/toast without navigating on failure.
 Not done: Live phone check on demo device.
