@@ -1,17 +1,16 @@
-// Stub (Track B). Keep the factory signature; replace the handlers.
-import { Router, type Response } from 'express';
-import { apiError } from '@khata/core';
-import type { ServerDb } from '../db/db';
+// State summary route: GET /v1/state/summary (Task B5).
+import { Router } from 'express';
+import { getAuth, requireDevice } from '../auth';
 import type { Config } from '../config';
-
-function notYet(res: Response, task: string): void {
-  res.status(501).json(apiError('INTERNAL', `Not implemented yet (${task})`));
-}
+import type { ServerDb } from '../db/db';
+import { buildStateSummary } from '../sync/shopState';
 
 export function stateRouter(db: ServerDb, config: Config): Router {
-  void db;
   void config;
   const r = Router();
-  r.get('/v1/state/summary', (_req, res) => notYet(res, 'B5'));
+  r.get('/v1/state/summary', requireDevice(db), (_req, res) => {
+    const { shopId } = getAuth(res);
+    res.json(buildStateSummary(db, shopId));
+  });
   return r;
 }

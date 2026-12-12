@@ -11,7 +11,7 @@
       <header class="topbar">
         <div>
           <h1>KhataSetu Live Console</h1>
-          <p class="subtitle">Real-time sync, idempotency, and checksum monitor</p>
+          <p class="subtitle">Real-time sync, idempotency, conflict, and SHA-256 checksum monitor</p>
         </div>
         <div id="status-badge" class="badge muted">Disconnected</div>
       </header>
@@ -31,14 +31,81 @@
           <label for="shop-select">Shop</label>
           <select id="shop-select"></select>
           <span id="shop-stats" class="stats-text"></span>
+          <button id="refresh-btn" type="button" class="secondary">Refresh</button>
           <button id="test-event-btn" type="button" class="secondary">Send test event</button>
         </div>
 
-        <section class="card feed-card">
-          <h2>Live Event Feed</h2>
-          <p id="feed-empty" class="subtitle">Waiting for sync events...</p>
-          <ul id="feed-list" class="feed-list"></ul>
-        </section>
+        <div class="columns">
+          <section class="card panel">
+            <div class="panel-head">
+              <h2>Devices</h2>
+              <span id="device-count" class="pill">0</span>
+            </div>
+            <p id="devices-empty" class="subtitle">No devices registered yet.</p>
+            <ul id="device-list" class="device-list"></ul>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-head">
+              <h2>Live Event Feed</h2>
+              <div id="filter-bar" class="filter-bar">
+                <button type="button" class="filter-btn active" data-filter="all">All</button>
+                <button type="button" class="filter-btn" data-filter="applied">Applied</button>
+                <button type="button" class="filter-btn" data-filter="duplicate">Duplicates</button>
+                <button type="button" class="filter-btn" data-filter="rejected">Rejected</button>
+                <button type="button" class="filter-btn" data-filter="conflict">Conflicts</button>
+              </div>
+            </div>
+            <p id="feed-empty" class="subtitle">Waiting for sync events...</p>
+            <ul id="feed-list" class="feed-list"></ul>
+          </section>
+
+          <aside class="right-col">
+            <section class="card checksum-card">
+              <div class="panel-head">
+                <h2>State Checksum</h2>
+                <span id="checksum-seq" class="pill">@ seq 0</span>
+              </div>
+              <div id="checksum-value" class="checksum-big">--------</div>
+              <p class="subtitle">First 8 SHA-256 hex chars (matches phone after sync)</p>
+            </section>
+
+            <section class="card panel">
+              <h2>Sync Counters</h2>
+              <div class="counters-grid">
+                <div class="counter-box tone-applied">
+                  <span class="counter-label">Ops applied</span>
+                  <strong id="cnt-applied" class="counter-val">0</strong>
+                </div>
+                <div class="counter-box tone-duplicate">
+                  <span class="counter-label">Duplicates blocked</span>
+                  <strong id="cnt-duplicates" class="counter-val">0</strong>
+                </div>
+                <div class="counter-box tone-rejected">
+                  <span class="counter-label">Rejected</span>
+                  <strong id="cnt-rejected" class="counter-val">0</strong>
+                </div>
+                <div class="counter-box tone-conflict">
+                  <span class="counter-label">Open conflicts</span>
+                  <strong id="cnt-conflicts" class="counter-val">0</strong>
+                </div>
+                <div class="counter-box tone-replay">
+                  <span class="counter-label">Replays blocked</span>
+                  <strong id="cnt-replays" class="counter-val">0</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="card panel">
+              <div class="panel-head">
+                <h2>Conflict Feed</h2>
+                <span id="conflict-feed-count" class="pill">0</span>
+              </div>
+              <p id="conflict-empty" class="subtitle">No conflicts detected.</p>
+              <ul id="conflict-list" class="conflict-list"></ul>
+            </section>
+          </aside>
+        </div>
       </section>
     </main>
     <script src="/console/console.js"></script>

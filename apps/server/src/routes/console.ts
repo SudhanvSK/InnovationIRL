@@ -8,6 +8,7 @@ import { requireAdmin, safeEqualStrings } from '../auth';
 import type { Config } from '../config';
 import type { ServerDb } from '../db/db';
 import { publish, recent, subscribe } from '../events';
+import { buildStateSummary } from '../sync/shopState';
 
 const COOKIE_NAME = 'ks_console';
 const SESSION_TTL_MS = 12 * 3600_000;
@@ -55,6 +56,14 @@ export function requireConsole(): RequestHandler {
 }
 
 type ShopSummaryRow = { id: string; code: string; name: string; deviceCount: number; opCount: number };
+type ConsoleDeviceRow = {
+  id: string;
+  name: string;
+  is_simulator: number;
+  last_seen_at: number | null;
+  revoked_at: number | null;
+  created_at: number;
+};
 
 export function consoleRouter(db: ServerDb, config: Config): Router {
   const r = Router();
@@ -96,6 +105,38 @@ export function consoleRouter(db: ServerDb, config: Config): Router {
       ORDER BY s.created_at, s.code`,
     );
     res.json(rows);
+  });
+
+  r.get('/console/api/devices', consoleGuard, (req, res) => {
+    const shopCode = typeof req.query.shop === 'string' ? req.query.shop : '';
+    const shop = db.get<{ id: string }>('SELECT id FROM shops WHERE code = ?', [shopCode]);
+    if (!shop) {
+      res.status(404).json(apiError('SHOP_NOT_FOUND', 'Shop not found'));
+      return;
+    }
+    const rows = db.all<ConsoleDeviceRow>(
+      'SELECT id, name, is_simulator, last_seen_at, revoked_at, created_at FROM devices WHERE shop_id = ? ORDER BY created_at, id',
+      [shop.id],
+    );
+    res.json(
+      rows.map((d) => ({
+        id: d.id,
+        name: d.name,
+        is_simulator: d.is_simulator === 1,
+        last_seen_at: d.last_seen_at,
+        revoked_at: d.revoked_at,
+      })),
+    );
+  });
+
+  r.get('/console/api/summary', consoleGuard, (req, res) => {
+    const shopCode = typeof req.query.shop === 'string' ? req.query.shop : '';
+    const shop = db.get<{ id: string }>('SELECT id FROM shops WHERE code = ?', [shopCode]);
+    if (!shop) {
+      res.status(404).json(apiError('SHOP_NOT_FOUND', 'Shop not found'));
+      return;
+    }
+    res.json(buildStateSummary(db, shop.id));
   });
 
   r.get('/console/events', consoleGuard, (req, res) => {

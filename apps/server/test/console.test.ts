@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ConsoleEvent } from '@khata/core';
+import { StateSummary, type ConsoleEvent } from '@khata/core';
 import { createApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import { openServerDb, type ServerDb } from '../src/db/db';
@@ -55,7 +55,8 @@ describe('console routes and auth', () => {
   beforeAll(async () => {
     db = openServerDb(':memory:');
     db.run("INSERT INTO shops (id, code, name, join_secret_hash, allow_simulation, created_at) VALUES ('s1', 'DEV', 'Dev Shop', 'x', 1, 0)");
-    db.run("INSERT INTO devices (id, shop_id, name, token_hash, is_simulator, created_at) VALUES ('d000000001', 's1', 'Counter 1', 't1', 0, 1)");
+    db.run("INSERT INTO devices (id, shop_id, name, token_hash, is_simulator, created_at, last_seen_at) VALUES ('d000000001', 's1', 'Counter 1', 't1', 0, 1, 12345)");
+    db.run("INSERT INTO devices (id, shop_id, name, token_hash, is_simulator, created_at) VALUES ('dsim000001', 's1', 'Counter SIM', 't2', 1, 2)");
     const app = createApp({ db, config: loadConfig({ NODE_ENV: 'test', ADMIN_KEY }) });
     await new Promise<void>((resolve) => {
       server = app.listen(0, () => resolve());
@@ -71,15 +72,27 @@ describe('console routes and auth', () => {
   it('serves console static page and assets', async () => {
     const htmlRes = await fetch(`${base}/console`);
     expect(htmlRes.status).toBe(200);
-    expect(await htmlRes.text()).toContain('KhataSetu Live Console');
+    const html = await htmlRes.text();
+    expect(html).toContain('KhataSetu Live Console');
+    expect(html).toContain('id="device-list"');
+    expect(html).toContain('id="checksum-value"');
+    expect(html).toContain('id="cnt-replays"');
+    expect(html).toContain('id="conflict-list"');
 
     const jsRes = await fetch(`${base}/console/console.js`);
     expect(jsRes.status).toBe(200);
+
+    const cssRes = await fetch(`${base}/console/console.css`);
+    expect(cssRes.status).toBe(200);
   });
 
   it('rejects /console/api/shops without cookie, logs in, and sets cookie', async () => {
     const unauth = await fetch(`${base}/console/api/shops`);
     expect(unauth.status).toBe(401);
+    const unauthDev = await fetch(`${base}/console/api/devices?shop=DEV`);
+    expect(unauthDev.status).toBe(401);
+    const unauthSum = await fetch(`${base}/console/api/summary?shop=DEV`);
+    expect(unauthSum.status).toBe(401);
 
     const badLogin = await fetch(`${base}/console/login`, {
       method: 'POST',
@@ -102,7 +115,25 @@ describe('console routes and auth', () => {
       headers: { cookie },
     });
     expect(shopsRes.status).toBe(200);
-    expect(await shopsRes.json()).toEqual([{ id: 's1', code: 'DEV', name: 'Dev Shop', deviceCount: 1, opCount: 0 }]);
+    expect(await shopsRes.json()).toEqual([{ id: 's1', code: 'DEV', name: 'Dev Shop', deviceCount: 2, opCount: 0 }]);
+
+    const devicesRes = await fetch(`${base}/console/api/devices?shop=DEV`, {
+      headers: { cookie },
+    });
+    expect(devicesRes.status).toBe(200);
+    const devList = (await devicesRes.json()) as Record<string, unknown>[];
+    expect(devList).toEqual([
+      { id: 'd000000001', name: 'Counter 1', is_simulator: false, last_seen_at: 12345, revoked_at: null },
+      { id: 'dsim000001', name: 'Counter SIM', is_simulator: true, last_seen_at: null, revoked_at: null },
+    ]);
+    expect(devList[0]?.token_hash).toBeUndefined();
+
+    const summaryRes = await fetch(`${base}/console/api/summary?shop=DEV`, {
+      headers: { cookie },
+    });
+    expect(summaryRes.status).toBe(200);
+    const summaryBody = await summaryRes.json();
+    expect(StateSummary.safeParse(summaryBody).success).toBe(true);
 
     const adminRes = await fetch(`${base}/admin/shops`, {
       method: 'POST',
