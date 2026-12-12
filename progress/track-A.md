@@ -8,7 +8,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.1 | Repo and tooling (workspaces, hooks, CI, ownership, task script) | CLAUDE | - | done | commit P0.1 |
 | A0.2 | Core contracts + lib, fully tested | CLAUDE | A0.1 | done | commit P0.2 |
 | A0.3 | Core engine skeleton, golden query + test, dev fixtures | CLAUDE | A0.2 | done | commit P0.3 |
-| A0.4 | Server skeleton, golden routes + test, Dockerfile | CLAUDE | A0.2 | todo | |
+| A0.4 | Server skeleton, golden routes + test, Dockerfile | CLAUDE | A0.2 | done | commit P0.4 |
 | A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | todo | |
 | A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | todo | |
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | todo | |
@@ -55,6 +55,13 @@ Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Handoff notes
 (newest first)
+
+### A0.4 12 Dec 5:05 PM done
+Done: apps/server: config.ts, db/db.ts (golden node:sqlite wrapper), db/schema.ts (plan 5.2 + server_epoch), auth.ts (golden requireDevice), routes/health.ts + routes/devices.ts (golden; register = 501), stub routers state/console/admin/simulate (501), events.ts (in-memory bus), sync/{routes,push,pull,shopState}.ts stubs with the A2 signatures, public/console.html placeholder, Dockerfile (B3 version), scripts/shop.ts stub, test/devices.test.ts (golden).
+Not done: push/pull/shopState bodies (A2); Track B routes.
+Next step: A0.5 mobile skeleton.
+Verify: npm run verify -> verify: OK (58 tests); npm run dev:server serves /health.
+Gotchas: scripts use tsx --disable-warning=ExperimentalWarning and --env-file-if-exists=.env (works with tsx 4.23 on Node 22.14). Sync routes live in apps/server/src/sync/routes.ts (Track A) and return 501 until A2.
 
 ### A0.3 12 Dec 4:55 PM done
 Done: packages/core/src/local (sqlDb, schema = plan 5.1 DDL + migrateDevice, engine.ts LocalEngine interface + createLocalEngine with real meta/clock, real read queries, write stubs returning INTERNAL Not implemented yet (A3)), golden queries.ts listCustomers + queries.test.ts, devFixtures.ts; fold/{types,canonical,foldShop,checksum}, validate/validateOp.ts (validateOpShape and addToKnown done), sync/{builders (done), client (stub)}; testing/index.ts (node:sqlite SqlDb, createTestDb, seededRandom, seededRandomBytes, fakeClock).
