@@ -7,7 +7,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 |---|---|---|---|---|
 | B0 | Accounts and tools (Railway, Expo, cloudflared) | - | done | cloudflared 2026.12.0 + eas-cli 28.3.0 verified on D:; Railway KhataSetu ready; Expo Go on Android confirmed |
 | B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
-| B8 | EAS smoke build (about 5:45 PM) | P0 | blocked | Blocked on Track A running eas init in apps/mobile/app.json |
+| B8 | EAS smoke build (about 5:45 PM) | P0 | doing | EAS build FINISHED (cc1a44ad); awaiting install & airplane mode test on 2 phones |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
@@ -31,10 +31,10 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 |---|---|
 | Railway URL | https://innovationirl-production.up.railway.app |
 | Console URL | https://innovationirl-production.up.railway.app/console |
-| APK smoke build | |
+| APK smoke build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/cc1a44ad-73ae-4c3d-9314-fe5b46ca6392 |
 | APK real build | |
 | APK final build | |
-| EAS queue time observed | |
+| EAS queue time observed | queue 5.3 s, build 8 m 41 s (smoke APK) |
 
 ## Questions
 Q (B8, 19:57): Track A needs to run `eas init` (choosing `sudhanvsk` or `sudhanvsks-team`) and commit `apps/mobile/app.json` on `main` because Track B cannot edit `app.json`. Tried: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` in `apps/mobile`. Need: Track A to configure `extra.eas.projectId` in `apps/mobile/app.json` and push to `main` (and clarify whether `sudhanvsk` or `sudhanvsks-team` should own it).
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B8 (smoke) 2026-12-13 03:20 half done
+Done: Ran `npm run task -- sync` (fast-forwarded to `9b4070f`, pulling Track A's `app.json` with `owner: "sudhanvsk"` and `extra.eas.projectId: "3b931b06-e70a-489d-bb64-9293df7165f8"`). Verified Expo connection (`@sudhanvsk/khatasetu`) and ran `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile` with D-drive Node `v22.24.0` and `.expo-home`. Build `cc1a44ad-73ae-4c3d-9314-fe5b46ca6392` reached `FINISHED` (`status: FINISHED`, APK artifact `https://expo.dev/artifacts/eas/jE0F0BhhGXKewXwz8COnmSMFMM02nt8UdlrQqIEM2ck.apk`, queue wait `5.3 s`, build duration `8 m 41 s`).
+Not done: Installing the APK on both demo Android phones and verifying it opens with airplane mode enabled.
+Next step: Open the build link (`https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/cc1a44ad-73ae-4c3d-9314-fe5b46ca6392`) on both demo phones, install the APK, test launching with airplane mode on, then run `npm run verify` and `npm run task -- done B8 "EAS Android smoke APK build verified on two phones"`.
+Verify: `npx eas-cli@28.3.0 build:view cc1a44ad-73ae-4c3d-9314-fe5b46ca6392 --json` -> `status: "FINISHED"`, `appIdentifier: "in.khatasetu.app"`, `sdkVersion: "58.0.0"`, `gitCommitHash: "9b4070f4417f9eaf4bbad71e43784c1896cf3ed4"`.
+Gotchas: None.
 
 ### B13 2026-12-13 02:45 done
 Done: Added idempotent DEMO seeding script [seedShop.ts](file:///d:/hackignite/apps/server/scripts/seedShop.ts) (`npx tsx apps/server/scripts/seedShop.ts --shop DEMO`), automated tests in [seedShop.test.ts](file:///d:/hackignite/apps/server/test/seedShop.test.ts), and fallback/keep-warm/seeding runbook + rehearsal log in [FALLBACK.md](file:///d:/hackignite/docs/deploy/FALLBACK.md). Automated checks passed: CLI seeding x2 against scratch DATA_DIR (`applied=1976` then `applied=0, duplicate=1976`, `maxSeq=1976`, `checksum=d13912542d600b0c`), local Express + `cloudflared` tunnel + `1.1.1.1` DNS `/health` (`200 OK`), and Railway `/health` keep-warm (`200 OK`).
