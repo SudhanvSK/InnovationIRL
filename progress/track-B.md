@@ -6,7 +6,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
 | B0 | Accounts and tools (Railway, Expo, cloudflared) | - | todo | |
-| B1 | Config, redacting logger, error middleware, request IDs | P0 | todo | |
+| B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
 | B8 | EAS smoke build (about 5:45 PM) | P0 | todo | |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | todo | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | todo | |
@@ -38,3 +38,10 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B1 2026-12-12 17:48 done
+Done: Added redacting JSON logger (`apps/server/src/log.ts`), `requestId` middleware (`apps/server/src/middleware/requestId.ts`), `notFound` + `errorHandler` (`apps/server/src/middleware/errors.ts`), mounted them in `apps/server/src/app.ts`, and added `apps/server/test/log.test.ts` covering redaction, `loadConfig`, and middleware. (Checked `D:\HackIgnite-old`: it contained only outdated docs and empty progress files, no code drafts.)
+Not done: Nothing for B1.
+Next step: Start B2 (`apps/server/src/auth.ts`, `rateLimit.ts`, `routes/devices.ts`, `routes/admin.ts`, `scripts/shop.ts`, `test/register.test.ts`).
+Verify: `npm run verify` -> `verify: OK` (14 test files, 67 passed, 2 skipped).
+Gotchas: None.
