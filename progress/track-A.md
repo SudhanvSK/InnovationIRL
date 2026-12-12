@@ -17,7 +17,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | done | commits A1 x4; decisions D1-D12 under Questions |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | done | decisions D13-D22 under Questions; B5, B7 unblocked |
 | A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | todo | |
-| I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | |
+| I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | early round I2a done 12 Dec 10:35 PM (tag int/I2a): C0-C2, B1, B2, B4, B9-B11, B14, D0-D5, D8, D12 |
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | todo | |
 | A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | todo | |
 | A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | todo | |
@@ -83,6 +83,13 @@ Decisions (A2, 12 Dec 8:00 PM). No contract in plan 8 changed. handlePull's quer
 
 ## Handoff notes
 (newest first)
+
+### I2a 12 Dec 10:35 PM done
+Done: early integration because D6, D7, D9, B16, B17 need C1 (UI kit) and C2 (security). `git merge --no-ff` of origin/track/c (f288116), origin/track/b (a728720), origin/track/d (83da59e) into main, in that order; ci-ownership dry run on each range OK before merging; npm run verify green after each merge (final: 31 files, 199 tests). No merge failed or was undone. Tag int/I2a.
+Not done: the 11:30 PM I2 round (end to end check: offline sale on phone, sync to Railway, console shows it) needs A3 and later track work.
+Next step: teammates run `npm run task -- sync`. Then HOTFIX (API URL, sync message), then A3.
+Verify: npm run verify -> verify: OK after each of the three merges.
+Gotchas: no gh CLI on this laptop: CI status was not read; the local ci-ownership.mjs run stands in for it.
 
 ### A2 12 Dec 8:00 PM done
 Done: apps/server/src/sync/shopState.ts (getShopState + runtime: known sets, maxSeq, fold cache, catch-up; buildStateSummary; shopDevices), push.ts (handlePush: envelope 400, batch replay, processOps loop with one transaction per op: receipt lookup, validateRawOpForServer, insert of the PARSED op with RETURNING server_seq, receipt; events; 500 path), pull.ts (handlePull: paging with limit+1, checksum on the last page, devices, pull event), summaries.ts (masked console text), routes.ts (no more 501 wrapper), testkit.ts (shop/device rows, per-device op maker). apps/server/src/db/schema.ts: busy_timeout. Tests: push.test.ts (13), pull.test.ts (6), shopState.test.ts (5), routes.test.ts (3, real app on port 0). Mutation check: no receipt lookup, raw payload stored, no batch replay, hasMore off by one, checksum on every page, no catch-up, walk-in counted are each caught. Server tests also pass on a scratch merge with origin/track/b (48 tests).
