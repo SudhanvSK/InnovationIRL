@@ -12,7 +12,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
 | B5 | GET /v1/state/summary | A2 | done | |
-| B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
+| B8 | EAS real build (after I2, about 11:30 PM) | I2 | doing | EAS build FINISHED (923df684, 40551610 B APK); awaiting phone install + airplane mode check |
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | done | 3-column layout verified via tests; screenshot description in handoff note |
 | B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
@@ -32,9 +32,9 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | Railway URL | https://innovationirl-production.up.railway.app |
 | Console URL | https://innovationirl-production.up.railway.app/console |
 | APK smoke build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/cc1a44ad-73ae-4c3d-9314-fe5b46ca6392 |
-| APK real build | |
+| APK real build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/923df684-8df9-44f5-a5b9-c8e57dca8ef0 |
 | APK final build | |
-| EAS queue time observed | queue 5.3 s, build 8 m 41 s (smoke APK) |
+| EAS queue time observed | queue 5.3 s, build 8 m 41 s (smoke); queue 4.5 s, build 8 m 41 s (real) |
 
 ## Questions
 Q (B8, 19:57): Track A needs to run `eas init` (choosing `sudhanvsk` or `sudhanvsks-team`) and commit `apps/mobile/app.json` on `main` because Track B cannot edit `app.json`. Tried: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` in `apps/mobile`. Need: Track A to configure `extra.eas.projectId` in `apps/mobile/app.json` and push to `main` (and clarify whether `sudhanvsk` or `sudhanvsks-team` should own it).
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B8 (real, I2) 2026-12-13 04:00 half done
+Done: Synced `main` (`npm run task -- sync` -> `d3a880a` merging `c05ef51`; `I2` and `I3` marked `done` in `progress/track-A.md`), verified Expo project (`@sudhanvsk/khatasetu`, `3b931b06-e70a-489d-bb64-9293df7165f8`) and `preview` APK profile (`EXPO_PUBLIC_API_URL=https://innovationirl-production.up.railway.app`, `EXPO_PUBLIC_DEFAULT_SHOP_CODE=DEV`). Ran `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile`. Build `923df684-8df9-44f5-a5b9-c8e57dca8ef0` (commit `d3a880a9053558b29d5a3ed70438d4c5b7c390dd`) reached `FINISHED` (`queue 4.5 s`, `build 8 m 41 s`, CLI duration `9m30s`). Direct `.apk` artifact `https://expo.dev/artifacts/eas/dHIuYQvaAx4v6XjXY3tSYKSAh9nNt4Ukyydv0AtvS4A.apk` returned `HTTP/1.1 200 OK` (`40551610` bytes).
+Not done: Installing the real APK on both demo Android phones and confirming offline launch with airplane mode enabled (not performed in CLI).
+Next step: Install `https://expo.dev/artifacts/eas/dHIuYQvaAx4v6XjXY3tSYKSAh9nNt4Ukyydv0AtvS4A.apk` (or open build URL `https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/923df684-8df9-44f5-a5b9-c8e57dca8ef0`) on both demo phones, test in airplane mode and sync to Railway, mark row 15 `done` once verified on phones, then run `B8` final APK build after `I5`.
+Verify: `npx eas-cli@28.3.0 build:view 923df684-8df9-44f5-a5b9-c8e57dca8ef0 --json` -> `status: "FINISHED"`; `curl.exe -sSIL` on APK URL -> `HTTP/1.1 200 OK` (`40551610` bytes); `npm run verify` -> `verify: OK` (`Test Files 40 passed | 1 skipped (41)`, `Tests 272 passed | 1 skipped (273)`).
+Gotchas: None.
 
 ### B12 2026-12-13 03:40 done
 Done: Implemented `POST /admin/scenarios/run` in `apps/server/src/routes/admin.ts` (`requireAdmin`, Zod validation for optional `{ only: ['S01'..'S10'] }`, single-run lock returning `409 BAD_REQUEST` `"already running"`, `202 { runId }` immediate response, spawns `packages/scenarios/src/run.ts --url http://127.0.0.1:<port> --admin-key ... --json`, parses stdout line-by-line into `ConsoleEvent` `{ kind: 'scenario', ... }` via `publish()`, and emits a `RUNNER` failure event if the child exits non-zero before emitting any scenario event). Updated `apps/server/public/console.{html,css,js}` with scope selector (`All scenarios (S01-S10)` or `S01`..`S10`), `Run scenarios` button, loading/progress/success/error states, and live `Scenario Runner` table (`ID`, `Title`, `Status`, `Detail`). Added `apps/server/test/scenariosRun.test.ts` (auth/validation, SSE streaming, `409` lock, lock release, and full 10-scenario run) and updated `apps/server/test/console.test.ts`. Also marked `B8` smoke row `done` in the table to match tag `good/b/B8`.
