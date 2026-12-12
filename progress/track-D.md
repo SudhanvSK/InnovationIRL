@@ -22,7 +22,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | doing | all 4 deliverables committed; 2 human dry runs pending before stage |
 | D2 | i18n refresh after I4 | I4 | todo | |
-| D13 | README.md, CREDITS.md | - | doing | CREDITS.md + README.md drafted; fill I5 links/names/ticks & get A OK |
+| D13 | README.md, CREDITS.md | - | doing | live links, Team InnovationIRL names, AI disclosure, and library credits filled; final APK link & A OK pending |
 
 ## Seed generator results (D10)
 | Run | Ops | Checksum (first 16) | Low stock | Time |
@@ -47,6 +47,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D13 13 Dec 3:44 AM half done (live links, team names, credits, AI disclosure)
+Done: Updated README.md and CREDITS.md per D13 and plan.md section 17: added Railway server (`https://innovationirl-production.up.railway.app`), console (`/console`), and repo links, exact line `APK download: added after the final build (about 4:15 AM)`, Team InnovationIRL (KLE Technological University, Hubballi: Aniruddh Naik, Sudhanv Kulkarni, Abhishek Kuri, Sagar Narasannavar), updated AI disclosure (Claude Code on Track A; Google Antigravity on Tracks B, C, and D), full plan.md section 3 library/tool credits, and synthetic team-made seed data statement.
+Not done: Final APK download link (about 4:15 AM), checking phone feature boxes after APK test run, and Track A's OK.
+Next step: Run D2 i18n check & translate missing Kannada/Hindi keys for apps/mobile/src/i18n.
+Verify: 0 em dashes; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D14 13 Dec 3:35 AM half done (demo fixes + 7:00 AM I5 freeze alignment)
 Done: Applied Track A's 3 review fixes to docs/demo/DEMO_SCRIPT.md (tap "Sync now" on Phone B after resolving conflicts at 3:20, set stale adjustment to on-screen balance + ₹200 and read numbers off screen, closing line "HTTPS to Railway; plain http only on the LAN fallback"), aligned docs/qa/JUDGE_QA.md, docs/slides/final.md, docs/slides/final.pdf, docs/demo/TEST_CASES.md (CF6), and README.md (I5 / feature freeze 7:00 AM per plan.md).

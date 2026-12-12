@@ -1,9 +1,7 @@
 # KhataSetu
 
 **Offline-first merchant credit ledger and inventory app that keeps every rupee, offline.**  
-HackIgnite 1.0, Problem Statement PS05, Android app.
-
-> **Status:** In active build across four parallel tracks. Nothing in the feature checklist below is ticked until it is verified on a phone.
+HackIgnite 1.0, Problem Statement PS05, Android app, by **Team InnovationIRL** (KLE Technological University, Hubballi).
 
 ## Problem and Solution
 
@@ -15,12 +13,15 @@ Small neighbourhood shops keep customer credit (*khata*) in paper notebooks. Pap
 
 ## Links
 
+APK download: added after the final build (about 4:15 AM)
+
 | Resource | Link / Status |
 |---|---|
-| Release APK | Pending (to fill at I5, 7:00 AM) |
-| Sync server (`/health`) | Pending (to fill at I5, 7:00 AM) |
-| Live judge console | Pending (to fill at I5, 7:00 AM) |
-| Demo video | Pending (to fill at I5, 7:00 AM) |
+| Repository | https://github.com/SudhanvSK/InnovationIRL |
+| Sync server | https://innovationirl-production.up.railway.app |
+| Live judge console | https://innovationirl-production.up.railway.app/console |
+| Final presentation PDF | [docs/slides/final.pdf](docs/slides/final.pdf) |
+| Demo video | Pending (recorded after final APK verification) |
 
 ## Features Mapped to Judging Criteria
 
@@ -134,13 +135,14 @@ npm run dev:app       # scan QR code with Expo Go SDK 58
 
 ## Testing
 
-- **Full automated check:** `npm run verify` (runs `typecheck`, `eslint .`, and `vitest run` across all workspaces).
-- **10 judge scenarios:** `npm run scenarios` (runs multi-device sync and conflict scenarios in-process or against a live server URL).
+- **Full automated check:** `npm run verify` runs `typecheck`, `eslint .`, and `vitest run` across all workspaces (`39` test files, `269` tests passing, plus `1` manual performance test skipped).
+- **10 judge scenarios:** `npm run scenarios` passes `10/10` (`S01` to `S10`) both in-process and live against the Railway server (`https://innovationirl-production.up.railway.app`).
 - **Manual APK test suite:** [docs/demo/TEST_CASES.md](docs/demo/TEST_CASES.md) (42 cases covering offline persistence, sync, idempotency, conflicts, integrity, inventory, audit, reminders, summaries, privacy, and usability).
+- **Demo and Q&A docs:** [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md), [docs/demo/BACKUP.md](docs/demo/BACKUP.md), [docs/qa/JUDGE_QA.md](docs/qa/JUDGE_QA.md), and [docs/slides/final.pdf](docs/slides/final.pdf).
 
 ## Privacy and Security
 
-- Synthetic data only: fake `9000000001` to `9000000099` phone numbers and synthetic shop/customer names.
+- Synthetic seed data only: all 25 customers, 40 products, 1,976 60-day ops, and fake `9000000001` to `9000000099` phone numbers were made by the team (`packages/seed`).
 - No secrets in git: `.env` files, admin keys, join secrets, and device tokens are never committed (`.env.example` holds placeholders only).
 - Server logs and the live console store and stream opaque IDs only, never customer names or phone numbers.
 - Customer reminders contain only that single customer's active entries, with no phone numbers or internal notes.
@@ -148,14 +150,16 @@ npm run dev:app       # scan QR code with Expo Go SDK 58
 
 ## Team and AI Disclosure
 
-| Track | Scope | Member |
-|---|---|---|
-| Track A (Lead) | Core engine, fold, sync protocol, local DB, integration | Pending (fill at I5) |
-| Track B | Express API, Railway deployment, live console, sync/judge/conflict/entry screens | Pending (fill at I5) |
-| Track C | UI kit, PIN/biometric lock, Home, Customers, New sale | Pending (fill at I5) |
-| Track D | Seed data, summaries, localized reminders, Activity, Settings, i18n, scenarios, docs | Sagar-58 |
+**Team InnovationIRL**, KLE Technological University, Hubballi:
 
-AI tools (Claude Code and Google Antigravity with Gemini models, plus FreeLLMAPI/OmniRoute as backup) assisted with architecture, code, tests, and documentation; every line was reviewed and verified by team members. Full dependency versions, licenses, references, and AI tool details are in [CREDITS.md](CREDITS.md).
+| Member | Track & Role |
+|---|---|
+| **Aniruddh Naik** | Track A: core sync engine, conflict resolution, data integrity, integration |
+| **Sudhanv Kulkarni** | Team lead; Track B: backend, deployment, live console, sync and judge screens |
+| **Abhishek Kuri** | Track C: app screens, UI kit, PIN and fingerprint lock |
+| **Sagar Narasannavar** | Track D: summaries, reminders, activity, settings, seed data, test scenarios, docs |
+
+AI disclosure: Claude Code (Anthropic) was used on Track A, and Google Antigravity on Tracks B, C, and D. Every team member reviewed the output and can explain the code and architecture. Full library versions, licenses, synthetic data notes, and AI attributions are in [CREDITS.md](CREDITS.md).
 
 ## License
 
