@@ -6,7 +6,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
 | C0 | Phone setup, paper sketches | - | done | Expo Go (SDK 58) checked on phone; 6-screen sketches recorded |
-| C1 | UI kit + kit preview screen | P0 | todo | |
+| C1 | UI kit + kit preview screen | P0 | done | UI kit (17 new components + 4 golden + toast) and /dev/kit verified on phone |
 | C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | todo | |
 | C3 | Home screen | C1 | todo | |
 | C4 | Customers: list, detail, form, archive | C1 | todo | |
@@ -43,9 +43,16 @@ Sketched all 6 core screens:
 - [ ] Sale timed under 10 s
 
 ## Questions
-(none yet)
+Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
+### C1 2026-12-12 20:18 done
+Done: Implemented 17 UI kit components in apps/mobile/src/components/ui/ (TextField, AmountInput, QtyInput, QtyStepper, Card, Badge, Chip, Segmented, SearchBar, EmptyState, ConfirmDialog, SectionHeader, Fab, ErrorBanner, KeyValueRow, Avatar, SyncChip), exported all in index.ts, built apps/mobile/src/screens/dev/KitPreviewScreen.tsx, and verified /dev/kit loads on phone.
+Not done: None.
+Next step: Run npm run task -- sync, then start C2 (security/pin.ts, security/biometric.ts, onboarding/SetupScreen.tsx, lock/LockScreen.tsx).
+Verify: npm run verify -> verify: OK; /dev/kit loaded on phone.
+Gotchas: Always start Metro with `npm run dev:app` from repo root (or inside apps/mobile); running `npx expo start` in root creates stray tsconfig.json/.expo and fails resolving ../../App.
+
 ### C0 2026-12-12 19:26 done
 Done: Verified app on phone with Expo Go (SDK 58); recorded 6-screen sketch summary in progress/track-C.md.
 Not done: None.
