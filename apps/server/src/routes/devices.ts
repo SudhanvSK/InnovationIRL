@@ -1,9 +1,10 @@
 // Device routes: POST /v1/devices/register and GET /v1/devices.
 import { randomBytes } from 'node:crypto';
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { apiError, maskName, RegisterRequest, sha256Hex, type DeviceInfo, type RegisterResponse } from '@khata/core';
-import { getAuth, requireDevice, verifySecret } from '../auth';
+import { getAuth, requireDevice, safeEqualStrings, verifySecret } from '../auth';
+import type { Config } from '../config';
 import type { ServerDb } from '../db/db';
 import { getServerEpoch } from '../db/schema';
 import { publish } from '../events';
@@ -18,11 +19,20 @@ export function listShopDevices(db: ServerDb, shopId: string): DeviceInfo[] {
   return rows.map((r) => ({ id: r.id, name: r.name, isSimulator: r.is_simulator === 1 }));
 }
 
-export function devicesRouter(db: ServerDb): Router {
+export function devicesRouter(db: ServerDb, config?: Config): Router {
   const r = Router();
   const registerLimiter = rateLimit({ windowMs: 600_000, max: 10, key: (req) => req.ip ?? 'x' });
+  // A6: the scenario runner registers about 25 throwaway devices per run from one IP. A request that carries the
+  // right x-admin-key skips the limit (the admin can create shops anyway); every other request is limited as before.
+  const limitRegister: RequestHandler = (req, res, next) => {
+    if (config && safeEqualStrings(req.get('x-admin-key') ?? '', config.adminKey)) {
+      next();
+      return;
+    }
+    registerLimiter(req, res, next);
+  };
 
-  r.post('/v1/devices/register', registerLimiter, (req, res) => {
+  r.post('/v1/devices/register', limitRegister, (req, res) => {
     const parsed = RegisterRequest.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json(apiError('BAD_REQUEST', z.prettifyError(parsed.error)));
