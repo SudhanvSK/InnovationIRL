@@ -18,6 +18,9 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B9 | App: Judge panel | P0, A5 | todo | |
 | B11 | App: Conflict inbox + detail | P0 | todo | |
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
+| B15 | App: Receive payment (was C6) | P0 | todo | moved from Track C on 12 Dec; spec in docs/tracks/track-B.md |
+| B16 | App: Balance adjustment (was C8) | P0 | todo | moved from Track C on 12 Dec |
+| B17 | App: Products, detail, form, stock adjust (was C9) | P0 | todo | moved from Track C on 12 Dec |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
 | B14 | Hardening: body limit, headers, push rate limit | B1 | todo | |
