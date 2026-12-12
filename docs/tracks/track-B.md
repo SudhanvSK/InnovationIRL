@@ -185,7 +185,8 @@ Files: `apps/server/src/routes/admin.ts`, `apps/server/src/routes/simulate.ts`, 
 - Test: create shop + customer via `processOps` with a normal device, call simulate `edit_customer_phone`, expect 200 and a new op in `ops` authored by the sim device.
 Done when: verify OK.
 
-## B8 EAS builds (20 min each: 5:45 PM smoke, ~11:45 PM real, 9:00 AM final)
+## B8 EAS builds (20 min each: 5:45 PM smoke, ~11:45 PM real, final right after I4)
+The final build depends on I4 (moved from I5 on 13 Dec): build it from the main commit Track A names after I4.
 No file changes. From `<drive>:\hackignite\apps\mobile`:
 1. `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive`
 2. Copy the build page URL into progress/track-B.md, then wait (queue can take 10 to 60 min). When done, open the APK link on both demo phones, install (allow "install unknown apps").

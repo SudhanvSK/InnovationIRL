@@ -2,7 +2,7 @@
 
 ## Libraries
 
-Versions and licenses below come directly from the pinned `package.json` files and installed `node_modules` packages.
+Versions and licenses below come directly from the pinned `package.json` files and installed `node_modules` packages (covering every library in `plan.md` section 3).
 
 | Package | Version | License | Purpose |
 |---|---|---|---|
@@ -37,12 +37,12 @@ Versions and licenses below come directly from the pinned `package.json` files a
 | `zod` | 4.6.7 | MIT | Runtime validation and shared op/API schemas |
 | `zustand` | 5.1.0 | MIT | Lightweight UI, lock, and language state stores |
 
-*(Built-in runtime API: `node:sqlite` from Node.js 22 LTS for the server and Node tests.)*
+Runtime and CLI tooling from `plan.md` section 3: **Node.js 22 LTS** (built-in `node:sqlite` for server storage and Node tests), **npm workspaces** (`npm 10.9.x`), and **EAS CLI** (`28.3.0`) for Android APK builds.
 
 ## Services
 
 - **Expo EAS Build:** Cloud Android APK builds (`in.khatasetu.app`).
-- **Railway:** Persistent Docker hosting for the Express sync server and live console.
+- **Railway:** Persistent Docker hosting for the Express sync server and live console (`https://innovationirl-production.up.railway.app`).
 - **Cloudflare quick tunnel:** HTTPS fallback tunnel (`cloudflared`) during demos on restricted Wi-Fi.
 - **GitHub Actions:** Automated CI running typecheck, lint, test, and ownership checks.
 
@@ -52,7 +52,7 @@ Versions and licenses below come directly from the pinned `package.json` files a
 
 ## Data
 
-All customers, products and transactions are synthetic, created by the team (`packages/seed`). Phone numbers are fake `90000000xx` numbers.
+All seed data (25 customers, 40 products, 1,976 60-day operations, and fake `9000000001` to `9000000099` phone numbers) is completely synthetic and was made by the team (`packages/seed`). No real merchant or customer data is stored or committed anywhere.
 
 ## References
 
@@ -61,8 +61,7 @@ All customers, products and transactions are synthetic, created by the team (`pa
 
 ## AI Tools Disclosure
 
-- **Claude Code (Anthropic):** Architecture, planning documents, core sync engine, and integration.
-- **Google Antigravity with Gemini models:** App screens, server routes, reports, seed data, tests, and documentation.
-- **Backup models:** Free models through the open-source FreeLLMAPI and OmniRoute proxies as backup.
+- **Claude Code (Anthropic):** Used on Track A (architecture, planning documents, core sync engine, conflict resolution, data integrity, and integration).
+- **Google Antigravity:** Used on Tracks B, C, and D (backend endpoints, live console, mobile screens, UI kit, reports, seed data, scenario tests, i18n, and documentation), with free models through FreeLLMAPI and OmniRoute proxies used as backup quota.
 
-All AI output was reviewed, tested, and is explained by team members. Agent boundaries and commit rules are documented in [AGENTS.md](AGENTS.md).
+All AI output was reviewed and tested by the team, and every team member can explain the code and architecture. Agent boundaries and commit rules are documented in [AGENTS.md](AGENTS.md).

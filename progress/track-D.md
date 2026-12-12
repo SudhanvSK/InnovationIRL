@@ -22,7 +22,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | doing | all 4 deliverables committed; 2 human dry runs pending before stage |
 | D2 | i18n refresh after I4 | I4 | todo | |
-| D13 | README.md, CREDITS.md | - | doing | CREDITS.md + README.md drafted; fill I5 links/names/ticks & get A OK |
+| D13 | README.md, CREDITS.md | - | doing | live links, Team InnovationIRL names, AI disclosure, and library credits filled; final APK link & A OK pending |
 
 ## Seed generator results (D10)
 | Run | Ops | Checksum (first 16) | Low stock | Time |
@@ -47,6 +47,20 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D13 13 Dec 3:44 AM half done (live links, team names, credits, AI disclosure)
+Done: Updated README.md and CREDITS.md per D13 and plan.md section 17: added Railway server (`https://innovationirl-production.up.railway.app`), console (`/console`), and repo links, exact line `APK download: added after the final build (about 4:15 AM)`, Team InnovationIRL (KLE Technological University, Hubballi: Aniruddh Naik, Sudhanv Kulkarni, Abhishek Kuri, Sagar Narasannavar), updated AI disclosure (Claude Code on Track A; Google Antigravity on Tracks B, C, and D), full plan.md section 3 library/tool credits, and synthetic team-made seed data statement.
+Not done: Final APK download link (about 4:15 AM), checking phone feature boxes after APK test run, and Track A's OK.
+Next step: Run D2 i18n check & translate missing Kannada/Hindi keys for apps/mobile/src/i18n.
+Verify: 0 em dashes; npm run verify -> running via task done.
+Gotchas: None.
+
+### D14 13 Dec 3:35 AM half done (demo fixes + 7:00 AM I5 freeze alignment)
+Done: Applied Track A's 3 review fixes to docs/demo/DEMO_SCRIPT.md (tap "Sync now" on Phone B after resolving conflicts at 3:20, set stale adjustment to on-screen balance + ₹200 and read numbers off screen, closing line "HTTPS to Railway; plain http only on the LAN fallback"), aligned docs/qa/JUDGE_QA.md, docs/slides/final.md, docs/slides/final.pdf, docs/demo/TEST_CASES.md (CF6), and README.md (I5 / feature freeze 7:00 AM per plan.md).
+Not done: Running 2 timed dry runs (D14), filling I4/I5 APK results (D12), filling I5 live links/names (D13), and refreshing D2 i18n for B17's 14 new `products.*` keys (`npm run i18n:check`).
+Next step: Run D2 I4 i18n refresh for `products.*` (plus any I4 additions), then run D12/D14/D13 checks on the APK.
+Verify: PDF regenerated (10 pages); npm run verify -> running via task done.
+Gotchas: None.
 
 ### D14 13 Dec 2:57 AM half done
 Done: Created docs/demo/DEMO_SCRIPT.md (6-minute step-by-step script with exact taps, timings, team roles, pre-demo checklist, and verified D10 seed balances Ramesh Kulkarni ₹800.00, Lakshmi Hiremath ₹2,756.50, Sunflower Oil 1L 1 pc), docs/demo/BACKUP.md (7-case failure decision matrix + 10:00 AM video checklist), docs/qa/JUDGE_QA.md (25 judge Q&As grounded in plan.md 2, 3.1, 4-7 + team explanation checklist), docs/slides/final.md, and 10-slide PDF docs/slides/final.pdf (with embedded architecture.png and sync-push-pull.png).

@@ -88,7 +88,7 @@ Exact versions are frozen in `package-lock.json` after Phase 0. Agents never add
 
 ### 3.2 Expo Go vs APK
 - Development: everyone runs the app in **Expo Go for SDK 58** (Play Store). If the Play Store build is not SDK 58 yet, install the SDK 58 Expo Go APK from https://expo.dev/go (SETUP section 1).
-- Expo Go loads JS from the laptop, so a true offline cold restart needs the **release APK** (bundle embedded). First APK smoke build at about 5:45 PM, real build at about 10:30 PM, final at 7:00 AM.
+- Expo Go loads JS from the laptop, so a true offline cold restart needs the **release APK** (bundle embedded). First APK smoke build at about 5:45 PM, real build at about 10:30 PM, final right after I4 (moved from I5 on 13 Dec).
 - SQLCipher (`useSQLCipher: true`) only takes effect in the APK. In Expo Go `PRAGMA key` is a silent no-op, and the Privacy screen says "Encryption: not active (Expo Go)".
 - SDK 58 enables R8 in release builds. If the APK crashes on start, set `enableMinifyInReleaseBuilds: false` via expo-build-properties (RECOVERY.md section 6).
 
@@ -830,8 +830,8 @@ Expected: exits 0, prints "verify: OK". Takes about 1 to 2 minutes.
 | I1 | 5:45 PM | Phase 0 already on main; D1, D3 docs | App opens on 4 phones; server health on Railway |
 | I2 | 11:30 PM | B1-B6, C1-C5, D2-D7 | Offline sale on phone, sync to Railway, console shows it |
 | I3 | 2:30 AM | everything done so far | Two phones: scenarios 1, 3, 5, 7 by hand; scenario runner green |
-| I4 | 5:00 AM | everything | Full demo script on APK before Checkpoint 2 |
-| I5 | 7:00 AM | feature freeze; final APK build | Full manual test table on the final APK |
+| I4 | 5:00 AM | everything; final APK build right after I4 (moved from I5 on 13 Dec) | Full demo script on APK before Checkpoint 2 |
+| I5 | 7:00 AM | feature freeze (final APK already built after I4) | Full manual test table on the final APK |
 | I6 | after the final APK is verified | docs and fixes only | Tag `release` on the commit the verified APK was built from |
 
 Procedure (A): `git fetch --all` then for each track branch with green CI: `git merge --no-ff origin/track/x`, `npm run verify`; if red, `git merge --abort` or `git reset --hard HEAD~1` (before pushing) and write the failure in that track's progress file "Handoff notes" via a short message to the teammate. Then push `main`, tag `int/In`, announce "merge main now".
@@ -910,7 +910,7 @@ Tag meaning: **[CLAUDE]** needs a strong model (only Track A). **[ANY]** a weake
 | B5 | GET /v1/state/summary using A's shopState | ANY | src/routes/state.ts | A2 | `state.test.ts` green | 30m |
 | B6 | Console v2: devices panel, counters, big checksum, conflict feed, masking | ANY | public/** | B4, B5 | screenshot in progress file | 60m |
 | B7 | Admin: revoke, list devices, POST /v1/dev/simulate (core builders + A's processOp) | ANY | src/routes/admin.ts, src/routes/simulate.ts | A2 | `simulate.test.ts` green | 60m |
-| B8 | EAS builds: smoke (5:45 PM), real (10:30 PM), final (7:00 AM); record links | ANY | progress/track-B.md only | P0 | APK link recorded and installed | 20m each |
+| B8 | EAS builds: smoke (5:45 PM), real (10:30 PM), final (right after I4); record links | ANY | progress/track-B.md only | P0; final build: I4 | APK link recorded and installed | 20m each |
 | B9 | App: Judge panel screen | ANY | apps/mobile/src/screens/judge/** | P0 (stubs), A5 (real) | all buttons work on phone | 75m |
 | B10 | App: Sync screen (status, outbox, sync log, rejected ops) | ANY | apps/mobile/src/screens/sync/** | P0 | renders with real data after A5 | 45m |
 | B11 | App: Conflict inbox + detail | ANY | apps/mobile/src/screens/conflicts/** | P0 | resolves a conflict on phone | 60m |
@@ -975,9 +975,9 @@ C6, C8, C9 moved to Track B as B15, B16, B17 (see the change note at the top of 
 | 1:30-2:30 | A5 finish, A6 | B9, B11 | C6, C8 | D9, D10 |
 | 2:30 AM | **I3** two-phone e2e | | | |
 | 2:30-5:00 | A9, fixes, A8 if APK issues | B7, B12 | C7, C9 | D11, D12 |
-| 5:00 | **I4**, APK on both phones | | | |
+| 5:00 | **I4**, then final APK build (B8 final, moved from I5 on 13 Dec), APK on both phones | B8 final | | |
 | 5:30-7:00 | **Checkpoint 2** (working integrated prototype, until 7:30); bug list | B13, B14 | C10 | D14 draft |
-| 7:00 | **Feature freeze** (only bug fixes, docs, slides). **I5**; final APK build (B8 final) | B8 final | | |
+| 7:00 | **Feature freeze** (only bug fixes, docs, slides). **I5** (final APK already built after I4) | | | |
 | 7:00-8:30 | Final APK on both phones: demo path (section 15) and manual test table; breakfast 7:30-8:30 | | | |
 | After the final APK is verified | **I6**: tag `release` on the commit the verified APK was built from | | | |
 | 8:30-11:00 | Rehearsal x2, backup video recorded at 10:00 | console polish | UI bug fixes | README, slides, Q&A |
