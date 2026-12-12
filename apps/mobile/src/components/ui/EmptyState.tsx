@@ -14,7 +14,7 @@ export type EmptyStateProps = {
 export function EmptyState({ icon, title, message, actionLabel, onAction }: EmptyStateProps) {
   return (
     <View style={styles.wrap}>
-      {icon ? <MaterialCommunityIcons name={icon} size={48} color={colors.muted} /> : null}
+      {icon ? <MaterialCommunityIcons name={icon} size={48} color={colors.muted} accessibilityLabel={title} /> : null}
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {actionLabel && onAction ? (

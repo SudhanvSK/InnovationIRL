@@ -16,7 +16,7 @@ export function SearchBar({ value, onChangeText, placeholder, autoFocus = false 
 
   return (
     <View style={styles.box}>
-      <MaterialCommunityIcons name="magnify" size={22} color={colors.muted} />
+      <MaterialCommunityIcons name="magnify" size={22} color={colors.muted} accessibilityLabel={label} />
       <TextInput
         style={styles.input}
         value={value}
@@ -35,7 +35,7 @@ export function SearchBar({ value, onChangeText, placeholder, autoFocus = false 
           onPress={() => onChangeText('')}
           style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="close" size={20} color={colors.muted} />
+          <MaterialCommunityIcons name="close" size={20} color={colors.muted} accessibilityLabel={t('ui.clearSearch', 'Clear search')} />
         </Pressable>
       ) : null}
     </View>

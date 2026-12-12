@@ -26,9 +26,9 @@ export function ErrorBanner({ message, tone = 'danger', onPress }: ErrorBannerPr
   const accent = TONE_COLOR[tone];
   const content = (
     <View style={[styles.banner, { borderColor: accent }]}>
-      <MaterialCommunityIcons name={TONE_ICON[tone]} size={22} color={accent} />
+      <MaterialCommunityIcons name={TONE_ICON[tone]} size={22} color={accent} accessibilityLabel={message} />
       <Text style={[styles.message, { color: accent }]}>{message}</Text>
-      {onPress ? <MaterialCommunityIcons name="chevron-right" size={22} color={accent} /> : null}
+      {onPress ? <MaterialCommunityIcons name="chevron-right" size={22} color={accent} accessibilityLabel={message} /> : null}
     </View>
   );
 
