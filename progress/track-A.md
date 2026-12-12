@@ -84,6 +84,13 @@ Decisions (A2, 12 Dec 8:00 PM). No contract in plan 8 changed. handlePull's quer
 ## Handoff notes
 (newest first)
 
+### HOTFIX 12 Dec 10:45 PM done
+Done: EXPO_PUBLIC_API_URL = https://innovationirl-production.up.railway.app in apps/mobile/eas.json (preview env) and .env.example. scripts/task.mjs sync: when git refuses to start the merge (no MERGE_HEAD) it now prints "SYNC BLOCKED", the files git names (local changes and untracked files that would be overwritten; falls back to all uncommitted files) and how to commit or stash them; a real conflict still prints "MERGE CONFLICT" with the conflicted files. Tested in a scratch clone: tracked + untracked blocking, untracked only, clean sync, real conflict.
+Not done: plan.md 9.6 still shows the placeholder URL as an example (left as is).
+Next step: A3.
+Verify: npm run verify -> verify: OK.
+Gotchas: Windows PowerShell 5.1 Set-Content -Encoding utf8 writes a BOM; strip it for JSON and .env files.
+
 ### I2a 12 Dec 10:35 PM done
 Done: early integration because D6, D7, D9, B16, B17 need C1 (UI kit) and C2 (security). `git merge --no-ff` of origin/track/c (f288116), origin/track/b (a728720), origin/track/d (83da59e) into main, in that order; ci-ownership dry run on each range OK before merging; npm run verify green after each merge (final: 31 files, 199 tests). No merge failed or was undone. Tag int/I2a.
 Not done: the 11:30 PM I2 round (end to end check: offline sale on phone, sync to Railway, console shows it) needs A3 and later track work.
