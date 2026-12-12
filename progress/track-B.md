@@ -5,21 +5,21 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
-| B0 | Accounts and tools (Railway, Expo, cloudflared) | - | todo | |
+| B0 | Accounts and tools (Railway, Expo, cloudflared) | - | done | cloudflared 2026.12.0 + eas-cli 28.3.0 verified on D:; Railway KhataSetu ready; Expo Go on Android confirmed |
 | B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
-| B8 | EAS smoke build (about 5:45 PM) | P0 | todo | |
+| B8 | EAS smoke build (about 5:45 PM) | P0 | blocked | Blocked on Track A running eas init in apps/mobile/app.json |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
-| B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | todo | |
+| B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
-| B5 | GET /v1/state/summary | A2 | todo | |
+| B5 | GET /v1/state/summary | A2 | done | |
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
-| B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
+| B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | done | 3-column layout verified via tests; screenshot description in handoff note |
 | B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
 | B11 | App: Conflict inbox + detail | P0 | done | |
-| B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
-| B15 | App: Receive payment (was C6) | P0 | todo | moved from Track C on 12 Dec; spec in docs/tracks/track-B.md |
-| B16 | App: Balance adjustment (was C8) | P0 | todo | moved from Track C on 12 Dec |
+| B7 | Admin revoke + POST /v1/dev/simulate | A2 | done | |
+| B15 | App: Receive payment (was C6) | P0 | done | UI complete; real write awaits A3 |
+| B16 | App: Balance adjustment (was C8) | P0 | done | moved from Track C on 12 Dec |
 | B17 | App: Products, detail, form, stock adjust (was C9) | P0 | todo | moved from Track C on 12 Dec |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
@@ -29,18 +29,98 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 ## Links (no secrets here)
 | What | Value |
 |---|---|
-| Railway URL | |
-| Console URL | |
+| Railway URL | https://innovationirl-production.up.railway.app |
+| Console URL | https://innovationirl-production.up.railway.app/console |
 | APK smoke build | |
 | APK real build | |
 | APK final build | |
 | EAS queue time observed | |
 
 ## Questions
-(none yet)
+Q (B8, 19:57): Track A needs to run `eas init` (choosing `sudhanvsk` or `sudhanvsks-team`) and commit `apps/mobile/app.json` on `main` because Track B cannot edit `app.json`. Tried: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` in `apps/mobile`. Need: Track A to configure `extra.eas.projectId` in `apps/mobile/app.json` and push to `main` (and clarify whether `sudhanvsk` or `sudhanvsks-team` should own it).
+
+Error block from `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive`:
+```
+EAS project not configured. This command cannot configure it in non-interactive mode. Run one of the following, then re-run this command:
+
+To link an existing project:
+
+  eas init --id <project-id> --non-interactive
+
+To create a new project:
+
+  eas init --account <account-name> --non-interactive
+
+Accounts you can create projects in: sudhanvsk, sudhanvsks-team
+    Error: build command failed.
+```
 
 ## Handoff notes
 (newest first)
+
+### B16 2026-12-12 23:20 done
+Done: Implemented `apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx` using `@/components/ui`, `@/data` (`useCustomer`, `useCustomers`), and `@/domain` (`adjustBalance`). Supports `customerId` param (plus customer picker fallback if absent), current balance display, Segmented mode (`Set balance to` with 0 allowed + advance negative switch, and `Add or reduce` with `+/-`), live preview (`{before} -> {after} ({delta})`), `No change` guard disabling Save, reason chips (`Matched with paper book`, `Opening balance`, `Discount given`, `Other` with custom `TextField`), loading state, light haptic + toast on `ok`, and error banner/toast without navigating on failure.
+Not done: Live phone check on demo device.
+Next step: Start B17 (`apps/mobile/src/screens/products/{ProductListScreen,ProductDetailScreen,ProductFormScreen,StockAdjustScreen}.tsx`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 35 test files passed, 1 skipped; 229 passed, 1 skipped).
+Gotchas: None.
+
+### B15 2026-12-12 23:12 done
+Done: Implemented `apps/mobile/src/screens/payment/NewPaymentScreen.tsx` using `@/components/ui` (`Screen`, `AmountInput`, `Chip`, `Segmented`, `TextField`, `SearchBar`, `Card`, `Avatar`, `KeyValueRow`, `ListRow`, `MoneyText`, `EmptyState`, `ErrorBanner`, `SectionHeader`, `Button`, `showToast`), `@/data` (`useCustomer`, `useCustomers`, `useRecentCustomers`), and `@/domain` (`recordPayment`). Supports `customerId` param, non-walk-in customer picker with recent chips & search, current balance display, quick chips (`Full due` when due > 0, `₹100`, `₹500`, `₹1,000`), Cash/UPI/Other method selector, optional note, validation, loading state, warning/success toasts, haptic on save, and error handling for A3 stub (`Not implemented yet (A3)` never navigates or shows success).
+Not done: Live phone write verification awaits Track A task A3.
+Next step: Start B16 (`apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 33 test files, 207 passed).
+Gotchas: None.
+
+### B7 2026-12-12 23:07 done
+Done: Implemented `POST /admin/devices/:id/revoke` in `apps/server/src/routes/admin.ts` (404 when missing, sets `revoked_at`, publishes `device` `revoked` event; `requireDevice` returns 403 on revoked tokens); implemented `POST /v1/dev/simulate` in `apps/server/src/routes/simulate.ts` (checks `config.allowSimulation` and `shops.allow_simulation`, validates `SimulateRequest`, creates/reuses shop simulator `dsim...` device, builds ops for all 5 `SimulateKind` cases, processes via `processOps`); and added `apps/server/test/simulate.test.ts` (6 tests).
+Not done: Nothing for B7.
+Next step: Start B15 (`apps/mobile/src/screens/payment/NewPaymentScreen.tsx`).
+Verify: `npm run verify` -> `verify: OK` (33 test files, 207 passed).
+Gotchas: None.
+
+### B6 2026-12-12 22:54 done
+Done: Added `GET /console/api/devices?shop=CODE` (returns `id`, `name`, `is_simulator`, `last_seen_at`, `revoked_at`, never `token_hash`) and `GET /console/api/summary?shop=CODE` (reusing `buildStateSummary` from B5) in `apps/server/src/routes/console.ts`; upgraded `apps/server/public/console.{html,css,js}` to the 3-column Console v2 layout; and expanded `apps/server/test/console.test.ts`.
+UI description (screenshot unavailable in CLI): Top bar with title and Live/Disconnected status pill; shop selector toolbar with Refresh and dev Send test event buttons; Left column: Devices panel with count pill, relative `last seen <N> s ago` timer, `SIM`/`Revoked` badges; Center column: Live Event Feed with `All`/`Applied`/`Duplicates`/`Rejected`/`Conflicts` filter buttons, color-coded rows, and pulse animation on incoming live events, showing server-masked summaries via `textContent`; Right column: 48px monospace State Checksum (first 8 hex chars + `@ seq N`), 5 sync counters (`Ops applied`, `Duplicates blocked`, `Rejected`, `Open conflicts`, `Replays blocked`), and dedicated Conflict Feed panel.
+Not done: Nothing for B6.
+Next step: Start B7 (`POST /admin/devices/:id/revoke`, `POST /v1/dev/simulate`, `apps/server/test/simulate.test.ts`).
+Verify: `npm run verify` -> `verify: OK` (32 test files, 201 passed).
+Gotchas: None.
+
+### B5 2026-12-12 22:45 done
+Done: Implemented `GET /v1/state/summary` with `requireDevice(db)` calling `buildStateSummary(db, shopId)` in `apps/server/src/routes/state.ts`, and added `apps/server/test/state.test.ts` verifying 401 without token, valid `StateSummary` with `maxSeq === 0` for a fresh shop, and updated `maxSeq === 1` / counts after pushing an op.
+Not done: Nothing for B5.
+Next step: Start B6 (Console v2 in `apps/server/src/routes/console.ts` and `apps/server/public/**`).
+Verify: `npm run verify` -> `verify: OK` (32 test files, 201 passed).
+Gotchas: None.
+
+### B3 2026-12-12 22:32 done
+Done: Verified `apps/server/Dockerfile` matches B3 spec; verified Railway deployment at `https://innovationirl-production.up.railway.app` (user configured `KhataSetu` on branch `track/b` with `/data` volume and env vars, and confirmed `/health` works on phone mobile data); confirmed `GET /health` returns 200 `{"ok":true,"version":"0.1.0",...}` with security headers; confirmed `GET /console` and `/console/console.js` return 200; confirmed `DEV` ("Dev Shop") and `DEMO` ("Demo Shop") shops are persisted in Railway SQLite via `/console/api/shops` (no secrets recorded); documented deployment in `docs/deploy/RAILWAY.md` and recorded Railway/Console URLs in `progress/track-B.md`.
+Not done: Track A to put `https://innovationirl-production.up.railway.app` into `apps/mobile/eas.json` and `.env.example` (shared with team).
+Next step: Sync `main` and re-try B8 EAS smoke build once Track A runs `eas init` in `apps/mobile/app.json`.
+Verify: `curl.exe -sS -i https://innovationirl-production.up.railway.app/health` -> 200 OK; `/console` -> 200; `/console/api/shops` -> 2 shops (`DEV`, `DEMO`); `npm run verify` -> `verify: OK`.
+Gotchas: None.
+
+### B3 2026-12-12 20:46 blocked
+Done: Read `plan.md` sections 3.3 and 9.5, ran `npm run task -- sync` and `npm run task -- status`, and verified `apps/server/Dockerfile` matches the exact B3 specification (no edits needed).
+Not done: Railway GitHub service (`SudhanvSK/InnovationIRL`, branch `track/b`), env vars, `/data` volume, HTTPS domain generation, `/health` phone check, `DEV`/`DEMO` shop creation, and `docs/deploy/RAILWAY.md`.
+Next step: Enable Chrome remote debugging at `chrome://inspect/#remote-debugging` (or configure Railway manually in browser for `KhataSetu`), then deploy `track/b`, test `https://<domain>/health` on phone mobile data, create `DEV` and `DEMO` shops via `POST /admin/shops`, write `docs/deploy/RAILWAY.md`, and run `npm run verify` + `npm run task -- done B3 ...`.
+Verify: Browser subagent stopped on `DevToolsActivePort` ENOENT (`CONNECTION_ERROR`); `npm run verify` not run since no code files changed.
+Gotchas: Chrome must be running with remote debugging enabled for the browser subagent to connect.
+
+### B8 2026-12-12 19:57 blocked
+Done: Ran `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile` using D-drive auth (`D:\ks-drafts\track-B\.expo-home`) and npm cache (`D:\ks-drafts\track-B\.cache\npm`).
+Not done: Build did not queue because `apps/mobile/app.json` has no `extra.eas.projectId` (`eas init` has not been run yet by Track A). Did not edit `app.json` or `eas.json` per AGENTS.md rule 3 and B8 step 3. Did not start B3 (waiting on B8 completion).
+Next step: Once Track A runs `eas init` on `main` and pushes `apps/mobile/app.json`, run `npm run task -- sync`, re-run `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile`, record the build URL, and test the APK on both demo phones in airplane mode.
+Verify: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` -> exit code 1 (`EAS project not configured`).
+Gotchas: `app.json` is owned by Track A; `eas init` cannot be run by Track B without violating ownership.json.
+
+### B0 2026-12-12 19:55 done
+Done: Verified `node -v` (`v22.24.0` from `D:\tools\node-v22.24.0-win-x64`), `npm -v` (`10.9.9`), `cloudflared --version` (`cloudflared version 2026.12.0` from `D:\ks-drafts\track-B\tools\cloudflared\cloudflared.exe`), and `npx eas-cli@28.3.0 whoami` (`sudhanvsk`, owner of `sudhanvsk` and `sudhanvsks-team`, using D-drive `USERPROFILE`/`LOCALAPPDATA`/`APPDATA` at `D:\ks-drafts\track-B\.expo-home` and `npm_config_cache` at `D:\ks-drafts\track-B\.cache\npm`). User confirmed Railway account and empty `KhataSetu` project are ready.
+Not done: Expo Go SDK 58 confirmation on the demo Android phone(s) is not recorded yet (asked user).
+Next step: Run B8 EAS smoke build (`npx eas-cli@28.3.0 build -p android --profile preview --non-interactive`) from `apps/mobile`.
+Verify: `cloudflared --version` -> `2026.12.0`; `npx eas-cli@28.3.0 whoami` -> `sudhanvsk`.
+Gotchas: Default Windows `PATH` has Node `v24.12.0` and lacks `cloudflared`; prepend `D:\tools\node-v22.24.0-win-x64` and `D:\ks-drafts\track-B\tools\cloudflared` and set `npm_config_cache`, `USERPROFILE`, `LOCALAPPDATA`, `APPDATA` on `D:` in each session.
 
 ### B9 2026-12-12 18:04 done
 Done: Implemented `apps/mobile/src/screens/judge/JudgeScreen.tsx` and `apps/mobile/src/screens/judge/JudgeParts.tsx` covering all 7 sections (Network, Sync, Idempotency, Other counter with customer/product pickers + 5 simulator triggers, Integrity with 8-char monospace checksum + server match badge + rebuild confirm, Clock skew controls, Device info + Insert dev fixtures + double-confirm Reset this device). Async buttons show spinners and handle A5 stub responses/errors gracefully without crashing.

@@ -5,7 +5,7 @@
   --border: #dce2ea;
   --text: #142030;
   --muted: #5a6978;
-  --primary: #14532d;
+  --primary: #0f766e;
   --green-bg: #dcfce7;
   --green-bd: #16a34a;
   --amber-bg: #fef3c7;
@@ -30,7 +30,7 @@ body {
 }
 
 .shell {
-  max-width: 1120px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 20px;
   display: grid;
@@ -60,6 +60,20 @@ body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;
+}
+
+.panel h2,
+.checksum-card h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .login-card {
@@ -104,6 +118,7 @@ button.secondary {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
 .stats-text {
@@ -112,8 +127,27 @@ button.secondary {
   margin-right: auto;
 }
 
-.badge {
-  padding: 4px 10px;
+.columns {
+  display: grid;
+  grid-template-columns: 280px 1fr 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.right-col {
+  display: grid;
+  gap: 16px;
+}
+
+.badge,
+.pill {
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -131,18 +165,141 @@ button.secondary {
   color: var(--muted);
 }
 
+.badge.sim {
+  background: var(--purple-bg);
+  color: #6b21a8;
+}
+
+.badge.revoked {
+  background: var(--red-bg);
+  color: #991b1b;
+}
+
 .error-text {
   color: var(--red-bd);
   font-size: 13px;
   margin: 0;
 }
 
-.feed-list {
+.device-list,
+.feed-list,
+.conflict-list {
   list-style: none;
   margin: 12px 0 0;
   padding: 0;
   display: grid;
   gap: 8px;
+}
+
+.device-row {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.device-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.device-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.device-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  background: #ffffff;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.filter-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.checksum-big {
+  margin: 12px 0 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.counters-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.counter-box {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.counter-box.tone-applied {
+  background: var(--green-bg);
+  border-left-color: var(--green-bd);
+}
+
+.counter-box.tone-duplicate {
+  background: var(--amber-bg);
+  border-left-color: var(--amber-bd);
+}
+
+.counter-box.tone-rejected {
+  background: var(--red-bg);
+  border-left-color: var(--red-bd);
+}
+
+.counter-box.tone-conflict {
+  background: var(--purple-bg);
+  border-left-color: var(--purple-bd);
+}
+
+.counter-box.tone-replay {
+  background: var(--blue-bg);
+  border-left-color: var(--blue-bd);
+  grid-column: 1 / -1;
+}
+
+.counter-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.counter-val {
+  font-size: 22px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .feed-row {
@@ -154,6 +311,21 @@ button.secondary {
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
+}
+
+.feed-row.pulse {
+  animation: pulseRow 900ms ease-out;
+}
+
+@keyframes pulseRow {
+  0% {
+    transform: scale(0.99);
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.25);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0);
+  }
 }
 
 .feed-row.tone-applied {

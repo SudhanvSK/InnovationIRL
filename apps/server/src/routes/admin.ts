@@ -5,6 +5,7 @@ import { apiError, uuidv7 } from '@khata/core';
 import { hashSecret, requireAdmin } from '../auth';
 import type { Config } from '../config';
 import type { ServerDb } from '../db/db';
+import { publish } from '../events';
 import { log } from '../log';
 
 const CreateShopBody = z.object({
@@ -17,6 +18,8 @@ const CreateShopBody = z.object({
 function notYet(res: Response, task: string): void {
   res.status(501).json(apiError('INTERNAL', `Not implemented yet (${task})`));
 }
+
+type DeviceRow = { id: string; shop_id: string; name: string };
 
 export function adminRouter(db: ServerDb, config: Config): Router {
   const r = Router();
@@ -49,7 +52,19 @@ export function adminRouter(db: ServerDb, config: Config): Router {
     res.status(201).json({ id, code, name });
   });
 
-  r.post('/admin/devices/:id/revoke', (_req, res) => notYet(res, 'B7'));
+  r.post('/admin/devices/:id/revoke', adminGuard, (req, res) => {
+    const dev = db.get<DeviceRow>('SELECT id, shop_id, name FROM devices WHERE id = ?', [req.params.id]);
+    if (!dev) {
+      res.status(404).json(apiError('NOT_FOUND', 'Device not found'));
+      return;
+    }
+    const now = Date.now();
+    db.run('UPDATE devices SET revoked_at = ? WHERE id = ?', [now, dev.id]);
+    publish({ kind: 'device', shopId: dev.shop_id, deviceId: dev.id, deviceName: dev.name, event: 'revoked', at: now });
+    log.info('device_revoked', { shopId: dev.shop_id, deviceId: dev.id });
+    res.json({ ok: true, id: dev.id, revokedAt: now });
+  });
+
   r.post('/admin/scenarios/run', (_req, res) => notYet(res, 'B12'));
   return r;
 }
