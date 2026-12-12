@@ -21,12 +21,12 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | done | decisions D37-D48 under Questions; additive API only, no plan 8 contract changed; A5, A6 unblocked |
 | A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | done | decisions D49-D62 under Questions; no plan 8 contract changed; phone check by a human (steps in handoff); A9, I3 unblocked |
 | A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | done | decisions D63-D71 under Questions; additive harness API only, no plan 8 contract changed; D11, B12 unblocked |
-| I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | doing | 312ac7f merged track/b (B17, B13), tag int/I3b (int/I3 already on 3e517d2, not moved); track/c, track/d and the two-phone e2e still to do |
+| I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | doing | merges done: track/b 312ac7f (int/I3b), track/c 427ea44, track/d 835f20a (int/I3c); 10/10 scenarios pass in-process; two-phone e2e on the APK still to do |
 | A9 | Performance: 5,000 seed ops under 15 s | CLAUDE | A5, D10 | todo | |
 | A8 | Release APK troubleshooting | CLAUDE | B8 | todo | as needed |
 | I4 | Integration 4 (5:00 AM), demo on APK | CLAUDE | all | todo | |
-| I5 | Integration 5 (8:45 AM), feature freeze | CLAUDE | all | todo | |
-| I6 | Integration 6 (11:00 AM), tag `release` | CLAUDE | all | todo | |
+| I5 | Integration 5 (7:00 AM), feature freeze, final APK build | CLAUDE | all | todo | moved from 8:45 AM (plan 12, 13 Dec) |
+| I6 | Integration 6: tag `release` after the final APK is verified | CLAUDE | all | todo | on the commit the verified APK was built from |
 | AQ1 | Pure-fold tests, one per scenario row | ANY | A1 | todo | mostly covered by A1: packages/core/src/fold/foldShop.test.ts has one test per 7.3 row |
 | AQ2 | Manual two-phone run of TEST_CASES.md | ANY | I3 | todo | |
 | AQ3 | LIBRARY_NOTES gotchas from all progress files | ANY | - | todo | |
@@ -55,6 +55,12 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 ## Bugs (AQ2 and integrations)
 Format: `BUG: <case or task id> <what happened> -> <owner track>`
 BUG: A6 createApp sets no `trust proxy`: behind Railway's proxy req.ip is the proxy's address, so every phone of every shop shares the per-IP register limit (10 per 10 minutes) -> B (noted in progress/track-B.md, not changed by A). FIXED 13 Dec by A: HOTFIX 8acfbd5.
+Demo-path review (plan 15 vs main at a640060, code read, not run on a phone; 13 Dec 3:30 AM). Every step has a real screen and domain call; no stubs. Gaps:
+BUG: demo 5:40 console "Run scenarios" button is B12, still todo; D11 is on main now (int/I3c). Railway must also run current main (admin key skips the register limit, trust proxy) -> B
+BUG: demo 3:20 Phone B shows the resolution only after its next pull (30 s poll); DEMO_SCRIPT.md step 6 should say "tap Sync now on Phone B" -> D
+BUG: demo 3:20 Ramesh is no longer at Rs 800 after the 0:20 credit sale, so "Make it Rs 1,000 (saw Rs 800)" will show other numbers; DEMO_SCRIPT.md step 1 is muddled: say "set his balance to what you see + Rs 200" -> D
+BUG: demo 5:40 closing line says "HTTPS enforced": the app allows http on LAN addresses (fallback 2, usesCleartextTraffic true); say "HTTPS to Railway, http only on the LAN fallback" -> D
+Note: conflict titles and action labels come from core in English (also in Kannada mode); fine for an English demo.
 
 ## Questions
 Q (A0.8, 5:20 PM): push access. RESOLVED 5:30 PM: pushed with the alderido46 account.
@@ -144,6 +150,13 @@ Decisions (A6, 13 Dec 2:05 AM). No plan 8 contract changed; the harness API in d
 
 ## Handoff notes
 (newest first)
+
+### I3 13 Dec 3:15 AM merges done (two-phone e2e pending)
+Done: 427ea44 merged origin/track/c (C10 progress only); 835f20a merged origin/track/d (D11 scenarios S01-S10 + util.ts, D14 docs/demo, docs/qa, docs/slides, D2 i18n en/hi/kn); tag int/I3c on 835f20a. D11 is on main, so B12 is unblocked. plan.md: section 12 re-timed (feature freeze, I5 and final APK build at 7:00 AM; I6 tags `release` once the final APK is verified, on the commit it was built from); same times updated in 3 (line 91), 9.5 (I5, I6), 11 (B8) and 16 (cut list).
+Not done: two-phone e2e on the APK; demo-path review; docs/tracks/track-B.md B8 heading still says final 9:00 AM and track-D.md says I5 at 9:00 (plan.md wins).
+Next step: demo-path review (plan 15 against the screens on main), then the human's APK bug list, one HOTFIX commit each.
+Verify: npm run verify after each merge -> verify: OK (track/d merge: 269 passed, 1 skipped); npm run scenarios -> 10 passed, 0 failed (in-process).
+Gotchas: none new.
 
 ### I3 13 Dec 3:00 AM half done
 Done: 312ac7f `git merge --no-ff origin/track/b` (B17 product screens; B13 seedShop.ts, its test, docs/deploy/FALLBACK.md), no conflicts, pushed, tag int/I3b. Track B's B13 commit replaced Track A's A6 note in progress/track-B.md (B12 notes are still in docs/tracks/track-B.md).

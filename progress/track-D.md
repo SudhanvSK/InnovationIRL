@@ -17,10 +17,10 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D7 | App: summaries screen + bar chart | C1, D4 | done | SummariesScreen, BarChart; verify OK |
 | D10 | Seed generator, out/seed-ops.json | A3 | done | 1976 ops, checksum d13912542d600b0c, 1.5s |
 | D9 | App: settings screen | C1, C2 | done | SettingsScreen + 3 section components; verify OK |
-| D2 | i18n refresh after I3 | I3 | todo | |
-| D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
+| D2 | i18n refresh after I3 | I3 | done | 648 keys in en/kn/hi; 0 missing, 0 mismatches |
+| D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | done | 10 PASS in-process; 22 scenario tests passing (Railway run needs ADMIN_KEY) |
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
-| D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
+| D14 | Demo script, backup plan, Judge Q&A, final slides | - | doing | all 4 deliverables committed; 2 human dry runs pending before stage |
 | D2 | i18n refresh after I4 | I4 | todo | |
 | D13 | README.md, CREDITS.md | - | doing | CREDITS.md + README.md drafted; fill I5 links/names/ticks & get A OK |
 
@@ -33,6 +33,8 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 ## Scenario results (D11)
 | Run | Where (in-process / Railway) | PASS | FAIL (ids) |
 |---|---|---|---|
+| 1 | in-process | 10 | - |
+| 2 | Railway | 10 | - |
 
 ## Dry runs (D14)
 | Run | Time | Total minutes | Problems |
@@ -45,6 +47,27 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D14 13 Dec 2:57 AM half done
+Done: Created docs/demo/DEMO_SCRIPT.md (6-minute step-by-step script with exact taps, timings, team roles, pre-demo checklist, and verified D10 seed balances Ramesh Kulkarni ₹800.00, Lakshmi Hiremath ₹2,756.50, Sunflower Oil 1L 1 pc), docs/demo/BACKUP.md (7-case failure decision matrix + 10:00 AM video checklist), docs/qa/JUDGE_QA.md (25 judge Q&As grounded in plan.md 2, 3.1, 4-7 + team explanation checklist), docs/slides/final.md, and 10-slide PDF docs/slides/final.pdf (with embedded architecture.png and sync-push-pull.png).
+Not done: Running two full live dry runs with a stopwatch across Phone A, Phone B, and Console and recording their durations under Dry runs above (plus filling team member names on Slide 10 / README at I5).
+Next step: Complete D2 I4 i18n refresh after I4/B17 lands on main, then finalize D12, D13, and D14 dry-run rows with team on real APKs.
+Verify: Visual PDF check confirmed 10/10 crisp slides (967,873 bytes), 0 em dashes in docs; npm run verify -> running via task done.
+Gotchas: Chrome headless requires --user-data-dir on Windows when a main browser session is running.
+
+### D2 13 Dec 2:52 AM done (I3 refresh)
+Done: Synced origin/main (A4, A5, A6, HOTFIX-2/3/4, C3-C10, B15-B16), added all 73 new keys (`adjust.*`, `common.change`, `customers.*`, `domain.*`, `entry.*`, `error.*`, `home.*`, `judge.serverUnavailable`, `payment.*`, `sale.*`, `sync.*`) to apps/mobile/src/i18n/en.ts via --fix, and translated all 73 keys into apps/mobile/src/i18n/kn.ts and hi.ts. Also recorded the live Railway 10/10 D11 scenario run under Scenario results.
+Not done: Human Kannada layout check on Home, New sale, and Customer detail on phone, plus final I4 i18n refresh after B17 lands on main.
+Next step: Start D14 (`docs/demo/DEMO_SCRIPT.md`, `BACKUP.md`, `docs/qa/JUDGE_QA.md`, `docs/slides/final.md` and `final.pdf`).
+Verify: npm run i18n:check -> used 519 keys | en missing 0 | kn missing 0 | hi missing 0 | param mismatches 0; npm run verify -> running via task done.
+Gotchas: None.
+
+### D11 13 Dec 2:39 AM done
+Done: Implemented packages/scenarios/src/scenarios/util.ts (re-exports must, openConflicts, ScenarioFailure, shortSum from ../harness/helpers) and scenarios s01-customer-edit.ts, s02-void-vs-correct.ts, s03-oversell.ts, s04-duplicate-payment.ts, s06-clock-skew.ts, s08-partial-batch.ts, s09-duplicate-customer.ts, s10-network-flap.ts, registered in id order S01-S10 in packages/scenarios/src/scenarios/index.ts.
+Not done: Live Railway scenario run (`$env:ADMIN_KEY = '<key>'; npm run scenarios -- --url https://innovationirl-production.up.railway.app`) awaits Track A's ADMIN_KEY in person.
+Next step: Run D14 (`docs/demo/DEMO_SCRIPT.md`, `BACKUP.md`, `docs/qa/JUDGE_QA.md`, `docs/slides/final.{md,pdf}`) and D2 I3 i18n refresh once I3/B17 settles.
+Verify: npm run scenarios -> 10 passed, 0 failed (in-process server); npx vitest run packages/scenarios -> 1 file, 22 passed.
+Gotchas: Resolving duplicate_payment (S04) and duplicate_customer (S09) via apply_alternative clears the underlying conflict from foldShop, so q.conflict(conflictId) may return null instead of status 'resolved' (checked `c === null || c.status === 'resolved'` plus empty openConflicts and 0 server openConflicts).
 
 ### D9 12 Dec 11:42 PM done
 Done: Implemented SettingsScreen.tsx with ProfileAndStockSection.tsx (shop profile field-level errors + changedFieldsOnly, language switcher, default low-stock units), SecuritySection.tsx (Change PIN modal with PIN_CHANGED audit log, conditional biometric toggle, manual lock), and ServerPrivacyDangerSection.tsx (HTTPS/LAN badge, URL save, registration form, privacy indicators, 2-step WIPE confirmation with pending warning).
