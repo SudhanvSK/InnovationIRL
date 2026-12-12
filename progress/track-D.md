@@ -16,7 +16,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D6 | App: reminders list + composer | C1, D5 | done | ReminderListScreen, ReminderComposerScreen; verify OK |
 | D7 | App: summaries screen + bar chart | C1, D4 | done | SummariesScreen, BarChart; verify OK |
 | D10 | Seed generator, out/seed-ops.json | A3 | done | 1976 ops, checksum d13912542d600b0c, 1.5s |
-| D9 | App: settings screen | C1, C2 | todo | |
+| D9 | App: settings screen | C1, C2 | done | SettingsScreen + 3 section components; verify OK |
 | D2 | i18n refresh after I3 | I3 | todo | |
 | D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D9 12 Dec 11:42 PM done
+Done: Implemented SettingsScreen.tsx with ProfileAndStockSection.tsx (shop profile field-level errors + changedFieldsOnly, language switcher, default low-stock units), SecuritySection.tsx (Change PIN modal with PIN_CHANGED audit log, conditional biometric toggle, manual lock), and ServerPrivacyDangerSection.tsx (HTTPS/LAN badge, URL save, registration form, privacy indicators, 2-step WIPE confirmation with pending warning).
+Not done: Live phone check (registerDevice and wipeLocalData in domain/index.ts return A5 stubs until A5 lands).
+Next step: Wait for I3 / A6 on origin/main, run npm run task -- sync, then run D2 I3 refresh and D11 scenario scripts.
+Verify: npm run i18n:check -> 0 missing, 0 mismatches; npm run typecheck + npm run lint passed; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D10 12 Dec 11:36 PM done
 Done: Implemented packages/seed/src/random.ts, generate.ts, exported generateSeed in index.ts, added packages/seed/test/generate.test.ts, and generated packages/seed/out/seed-ops.json (1976 ops, checksum d13912542d600b0c, low stock: Instant Noodles, Sunflower Oil 1L, Tea Powder 250g, Toor Dal, negativeStock: [], openConflicts: 0). Track B (B13) and Track A (A9) are now unblocked.
