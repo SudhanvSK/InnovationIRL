@@ -16,7 +16,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | done | commits A1 x4; decisions D1-D12 under Questions |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | done | decisions D13-D22 under Questions; B5, B7 unblocked |
-| A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | todo | |
+| A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | done | decisions D23-D36 under Questions; no plan 8 contract changed; A4 unblocked |
 | I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | early round I2a done 12 Dec 10:35 PM (tag int/I2a): C0-C2, B1, B2, B4, B9-B11, B14, D0-D5, D8, D12 |
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | todo | |
 | A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | todo | |
@@ -44,6 +44,9 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 | `npm run verify` time | | |
 | Server: processOps 3,000 ops in chunks of 200, file DB on Windows (one fsync per op transaction) | 7.5 s | 12 Dec, A2 |
 | Server: pull 3,000 ops in pages of 1,000 | 43 ms | 12 Dec, A2 |
+| Local engine (node:sqlite): pull + project 4,885 ops in pages of 500 | 1.2 s | 12 Dec, A3 |
+| Local engine (node:sqlite), about 5,000 ops on the phone: walk-in sale / credit sale / payment | 2.1 / 0.4 / 0.3 ms | 12 Dec, A3 |
+| Local engine (node:sqlite): integrity() over 4,885 ops | 97 ms | 12 Dec, A3 |
 | APK size | | |
 | Cold start (APK, offline) | | |
 | Credit sale, regular customer (stopwatch) | | |
@@ -81,8 +84,31 @@ Decisions (A2, 12 Dec 8:00 PM). No contract in plan 8 changed. handlePull's quer
 - D21: `PRAGMA busy_timeout = 5000` in migrateServer (connection setting, DDL unchanged): node:sqlite defaults to 0, so the seed script or shop CLI writing at the same time made pushes fail with "database is locked".
 - D22: sync_events rows: batch, batch_replay, batch_hash_mismatch, op_rejected, push_error (none for pulls, which run every 30 s per phone). Durability kept at SQLite defaults (synchronous FULL); see the 7.5 s measurement if A9 needs speed.
 
+Decisions (A3, 12 Dec 11:25 PM). No contract in plan 8 changed (LocalEngine, LocalCommands, LocalQueries, inputs and views as written).
+- D23: the projector writes a customer's ledger as a diff (insert new entries, update changed statuses, delete vanished ones) instead of delete + rewrite; touched products come from the active sale-line keys before and after. Same rows as foldShop, fewer writes.
+- D24: fast path for a local command that only adds sales and payments (projectLocalAppend): exact, because such ops sort after every op on the phone and are concurrent with none (checked per customer and product with the HLC indexes and the pull cursor); any failed check falls back to the full refold. A tap no longer costs more as history grows (walk-in sale 22 ms -> 2 ms at about 5,000 ops in node).
+- D25: an ack (pending -> acked) refolds nothing unless an op of another device on this phone has a server seq above the acked op's knownSeq: a seq changes the fold only through concurrency (and the "acked adjustment" check, which then finds nothing unseen). Push of 5,000 ops: 2.3 s -> 0.24 s.
+- D26: walk-in sale = sale.create + payment.create (same wall time, adjacent HLCs). Voiding either one voids its pair (same device, same wall time, amount negated). Correcting a walk-in sale also corrects the paired payment when the total changes; correcting a walk-in payment alone is NOT_ALLOWED; paying or adjusting walk-in is NOT_ALLOWED.
+- D27: dashboard: creditSales = non-walk-in sales of the day, cashSales = walk-in sales, collected = non-walk-in payments, receivable = net SUM(balance) over customers with merged_into_id NULL except walk-in (equals Track D's "due at end of day"). isLow = stock <= low-stock level. totalCredit/totalPaid count adjustments by sign. lastActivityAt = latest entry wall time.
+- D28: history rows for "Conflict found" and "Rejected by server" have op_id NULL, this phone's device and a fresh HLC tick; remote ops get one row each (the unique op_id index stops repeats).
+- D29: adjustBalance expectedBalance = the displayed balance (group sum for a merge representative). updateProduct ignores openingStockMilli (use adjustStock). resolveConflict on a resolved conflict = NOT_ALLOWED; apply_alternative on oversell = VALIDATION (there is no alternative; accept or dismiss).
+- D30: after apply_alternative, a conflict whose cause is gone (second payment voided, customers merged, customer unarchived) is no longer detected by the fold, so q.conflict(id) returns null instead of a resolved view. UI tracks: after resolving, go back to the list; do not reload the conflict.
+- D31: the engine writes its own device row and the walk-in row when created. local_seq = MAX(local_seq) + 1 (meta local_seq_next is not used).
+- D32: each command runs in its own db.tx. Inside an outer db.tx the command joins it, so a command that fails after writing would not roll back: do not wrap commands in your own transaction.
+- D33: devFixtures go through the commands (8 products, 5 customers, 10 entries), so they are real ops that sync; Sunflower Oil opening stock 5,000 so the fixtures raise no oversell. Phones that inserted the old projection-only fixture rows: Judge > Rebuild clears them (they have no ops).
+- D34: the node test adapter caches prepared statements by SQL text (all core SQL is constant strings). The expo adapter (apps/mobile/src/db/open.ts) still prepares on every call: A9 should cache prepareSync statements the same way (executeSync, then getAllSync or getFirstSync; finalizeSync on close), per the expo-sqlite docs via Context7. Not tested on a phone.
+- D35: getCustomerStatement for a merge representative shows its merged duplicates' entries and the group balance; for any other customer only its own entries. No other customer's data appears.
+- D36: testkit.ts (MemoryServer with the real server validator, pushAll, pullAll, syncEveryone) is test support for A4 and A6, not exported from the package index.
+
 ## Handoff notes
 (newest first)
+
+### A3 12 Dec 11:25 PM done
+Done: packages/core/src/local: commands.ts (every 8.5 command, error codes, walk-in pairing, resolveConflict per conflict kind), projector.ts (incremental refold with the A1 per-aggregate functions, append fast path), opsStore.ts, describe.ts (history text from payloads only), integrity.ts (integrity report, projection checksum), queries.ts (every 8.6 hook), engine.ts (commitLocal, applyRemote, markPushResults, integrity, rebuild, cached checksum), devFixtures.ts through commands, testkit.ts. testing/index.ts caches statements. Tests: local.equivalence.test.ts (3 engines, random commands, lost acks, server rejections, random page sizes; zero integrity mismatches after every round; after sync every checksum = server foldShop = projection checksum, also after rebuild), commands.test.ts (15 cases, each conflict kind made by two offline phones and resolved), engine.perf.test.ts (opt-in timing).
+Not done: statement cache in the expo adapter (D34, A9). Nothing run on a phone yet.
+Next step: A4, packages/core/src/sync/client.ts runSyncCycle against createApp on port 0. testkit.ts pushAll and pullAll show the call order: pendingOps(100) -> push -> markPushResults(results); then pull pages -> applyRemote(ops, { nextAfter, devices }) until hasMore is false.
+Verify: npm run verify -> verify: OK (33 files, 221 tests, 1 skipped). KHATA_EQ_SEEDS=60 on the equivalence test: 67 passed in 34 s. KHATA_PERF=1 on engine.perf.test.ts prints timings.
+Gotchas: some conflicts vanish after apply_alternative instead of showing resolved (D30). Phones with the old fixture rows need Judge > Rebuild (D33). Run vitest from D:\hackignite, not /d/hackignite (lowercase drive breaks vitest projects).
 
 ### HOTFIX 12 Dec 10:45 PM done
 Done: EXPO_PUBLIC_API_URL = https://innovationirl-production.up.railway.app in apps/mobile/eas.json (preview env) and .env.example. scripts/task.mjs sync: when git refuses to start the merge (no MERGE_HEAD) it now prints "SYNC BLOCKED", the files git names (local changes and untracked files that would be overwritten; falls back to all uncommitted files) and how to commit or stash them; a real conflict still prints "MERGE CONFLICT" with the conflicted files. Tested in a scratch clone: tracked + untracked blocking, untracked only, clean sync, real conflict.
