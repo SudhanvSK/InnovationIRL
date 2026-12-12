@@ -9,8 +9,8 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.2 | Core contracts + lib, fully tested | CLAUDE | A0.1 | done | commit P0.2 |
 | A0.3 | Core engine skeleton, golden query + test, dev fixtures | CLAUDE | A0.2 | done | commit P0.3 |
 | A0.4 | Server skeleton, golden routes + test, Dockerfile | CLAUDE | A0.2 | done | commit P0.4 |
-| A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | todo | |
-| A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | todo | |
+| A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | done | commit P0.5; phone check in Expo Go still to do by a human |
+| A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | doing | package.json files added in P0.5 |
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | todo | |
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | todo | |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
@@ -55,6 +55,13 @@ Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Handoff notes
 (newest first)
+
+### A0.5 12 Dec 5:25 PM done (phone check pending)
+Done: apps/mobile with pinned SDK 58 deps (exact versions from expo bundledNativeModules), app.json (expo-router, expo-sqlite useSQLCipher, expo-build-properties usesCleartextTraffic), eas.json (preview APK), metro.config.js, tsconfig (@/* paths), all 27 route files + tabs layout + root layout (init gate, onboarding redirect, lock overlay, ErrorBoundary), screen stubs per owner, golden UI kit (Screen, Button, MoneyText, ListRow, toast), golden CustomerListScreen, theme, i18n (t/useT/setLanguage + en/kn/hi 10 keys + check.ts), routes.ts, config.ts, stores, db/open.ts (expo-sqlite sync adapter), data hooks + readDb + useQuery, domain (writes bound to engine; register/wipe stubs), sync/transport.ts (golden checkServerHealth), sync/engine.ts + judge.ts stubs (insertDevFixtures works), security pin/biometric stubs (C2 signatures). SetupScreen stub has a "Skip setup (dev)" button.
+Not done: running it on a phone in Expo Go (needs a human with a phone); eas init (needs the team Expo account); packages/reports|seed|scenarios have package.json only (A0.6).
+Next step: A0.6 then A0.7. Human: npm run dev:app, scan QR in Expo Go SDK 58, Skip setup, More > Judge panel > Insert dev fixtures, Customers tab shows 5 customers.
+Verify: npm run verify -> verify: OK; npx expo export --platform android bundles (3.9 MB hbc).
+Gotchas: LIB GOTCHA: RN 0.88 has no StyleSheet.absoluteFillObject (use position absolute + 0 insets). LIB GOTCHA: eslint no-restricted-imports patterns are gitignore-style, so a bare "@/sync" pattern blocks "!@/sync/judge" re-inclusion. LIB GOTCHA: eslint-plugin-react-hooks wants a literal deps array (useQuery keys deps by JSON.stringify). import/no-unresolved is off for TS (tsc checks it). Tab icon color is ColorValue, not string.
 
 ### A0.4 12 Dec 5:05 PM done
 Done: apps/server: config.ts, db/db.ts (golden node:sqlite wrapper), db/schema.ts (plan 5.2 + server_epoch), auth.ts (golden requireDevice), routes/health.ts + routes/devices.ts (golden; register = 501), stub routers state/console/admin/simulate (501), events.ts (in-memory bus), sync/{routes,push,pull,shopState}.ts stubs with the A2 signatures, public/console.html placeholder, Dockerfile (B3 version), scripts/shop.ts stub, test/devices.test.ts (golden).

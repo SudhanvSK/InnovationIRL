@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "KhataSetu",
+    "slug": "khatasetu",
+    "scheme": "khatasetu",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "in.khatasetu.app"
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-sqlite", { "useSQLCipher": true }],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

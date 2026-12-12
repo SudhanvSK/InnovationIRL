@@ -1,0 +1,16 @@
+{
+  "name": "@khata/seed",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. --project @khata/seed"
+  },
+  "dependencies": {
+    "@khata/core": "*", "zod": "4.6.7"
+  }
+}

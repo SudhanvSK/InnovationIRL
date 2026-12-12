@@ -1,0 +1,30 @@
+// Route builders (plan.md 8.9). Never hand-write paths; tabs are '/', '/customers', '/products', '/activity', '/more'.
+const enc = encodeURIComponent;
+
+export const routes = {
+  home: () => '/' as const,
+  customers: () => '/customers' as const,
+  products: () => '/products' as const,
+  customer: (id: string) => `/customer/${enc(id)}`,
+  customerEdit: (id: string) => `/customer/${enc(id)}/edit`,
+  newCustomer: () => '/customer/new' as const,
+  newSale: (customerId?: string) => (customerId ? `/sale/new?customerId=${enc(customerId)}` : '/sale/new'),
+  newPayment: (customerId?: string) => (customerId ? `/payment/new?customerId=${enc(customerId)}` : '/payment/new'),
+  entry: (id: string) => `/entry/${enc(id)}`,
+  correctEntry: (id: string) => `/entry/${enc(id)}/correct`,
+  adjust: (customerId: string) => `/adjust/${enc(customerId)}`,
+  product: (id: string) => `/product/${enc(id)}`,
+  productEdit: (id: string) => `/product/${enc(id)}/edit`,
+  newProduct: () => '/product/new' as const,
+  stock: (productId: string) => `/stock/${enc(productId)}`,
+  conflicts: () => '/conflicts' as const,
+  conflict: (id: string) => `/conflicts/${enc(id)}`,
+  reminders: () => '/reminders' as const,
+  reminder: (customerId: string) => `/reminders/${enc(customerId)}`,
+  summaries: () => '/summaries' as const,
+  settings: () => '/settings' as const,
+  judge: () => '/judge' as const,
+  sync: () => '/sync' as const,
+  setup: () => '/setup' as const,
+  kit: () => '/dev/kit' as const,
+};

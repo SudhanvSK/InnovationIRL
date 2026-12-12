@@ -24,7 +24,8 @@ const UI_DATA_RULE = {
   message: 'Screens, features and components read data with @/data hooks and write with @/domain. Never touch the DB or sync directly.',
 };
 const UI_DATA_RULE_JUDGE = {
-  group: ['expo-sqlite', 'expo-sqlite/*', '@/db', '@/db/*', '@/sync', '@/sync/*', '!@/sync/judge'],
+  // No bare '@/sync' here: in gitignore-style patterns an excluded parent cannot be re-included.
+  group: ['expo-sqlite', 'expo-sqlite/*', '@/db', '@/db/*', '@/sync/*', '!@/sync/judge'],
   message: 'Judge and sync screens may import only @/sync/judge from the sync layer.',
 };
 const CORE_RULE = {
@@ -54,7 +55,8 @@ export default defineConfig([
   {
     // zod contracts export a schema and its type under the same name on purpose.
     files: ['**/*.ts', '**/*.tsx'],
-    rules: { '@typescript-eslint/no-redeclare': 'off' },
+    // tsc already checks module resolution (including the mobile @/* paths).
+    rules: { '@typescript-eslint/no-redeclare': 'off', 'import/no-unresolved': 'off' },
   },
   {
     files: ['apps/mobile/src/{screens,features,components,security,theme}/**'],
