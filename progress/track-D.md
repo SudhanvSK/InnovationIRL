@@ -7,7 +7,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 |---|---|---|---|---|
 | D0 | Setup, read plan | - | done | verify: OK; phone check by human |
 | D1 | Seed data JSON (25 customers, 40 products) | - | done | 25 customers, 40 products validated |
-| D3 | Checkpoint 1 slides (due 5:45 PM) | - | todo | |
+| D3 | Checkpoint 1 slides (due 5:45 PM) | - | done | CP1.md, CP1.pdf, img/*.png |
 | D2 | i18n: en complete, kn, hi, check.ts | P0 | todo | |
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | todo | |
 | D4 | Reports: daily and monthly summaries | P0 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D3 12 Dec 6:05 PM done
+Done: Added docs/slides/CP1.md (slide text + speaker notes), docs/slides/CP1.pdf (6 slides), and docs/slides/img/{architecture,data-model,sync-push-pull}.png.
+Not done: Nothing for D3.
+Next step: D2 i18n (apps/mobile/src/i18n/en.ts, kn.ts, hi.ts, check.ts).
+Verify: npm run verify -> verify: OK (65 passed).
+Gotchas: None.
 
 ### D1 12 Dec 6:02 PM done
 Done: Added packages/seed/data/customers.json (25 synthetic Hubballi customers) and packages/seed/data/products.json (40 retail products), and extended packages/seed/test/seed-data.test.ts with schema, uniqueness, and fixture assertions.
