@@ -55,6 +55,12 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 ## Bugs (AQ2 and integrations)
 Format: `BUG: <case or task id> <what happened> -> <owner track>`
 BUG: A6 createApp sets no `trust proxy`: behind Railway's proxy req.ip is the proxy's address, so every phone of every shop shares the per-IP register limit (10 per 10 minutes) -> B (noted in progress/track-B.md, not changed by A). FIXED 13 Dec by A: HOTFIX 8acfbd5.
+Demo-path review (plan 15 vs main at a640060, code read, not run on a phone; 13 Dec 3:30 AM). Every step has a real screen and domain call; no stubs. Gaps:
+BUG: demo 5:40 console "Run scenarios" button is B12, still todo; D11 is on main now (int/I3c). Railway must also run current main (admin key skips the register limit, trust proxy) -> B
+BUG: demo 3:20 Phone B shows the resolution only after its next pull (30 s poll); DEMO_SCRIPT.md step 6 should say "tap Sync now on Phone B" -> D
+BUG: demo 3:20 Ramesh is no longer at Rs 800 after the 0:20 credit sale, so "Make it Rs 1,000 (saw Rs 800)" will show other numbers; DEMO_SCRIPT.md step 1 is muddled: say "set his balance to what you see + Rs 200" -> D
+BUG: demo 5:40 closing line says "HTTPS enforced": the app allows http on LAN addresses (fallback 2, usesCleartextTraffic true); say "HTTPS to Railway, http only on the LAN fallback" -> D
+Note: conflict titles and action labels come from core in English (also in Kannada mode); fine for an English demo.
 
 ## Questions
 Q (A0.8, 5:20 PM): push access. RESOLVED 5:30 PM: pushed with the alderido46 account.
