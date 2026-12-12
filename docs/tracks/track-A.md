@@ -223,6 +223,7 @@ export interface SimDevice {
   name: string; deviceId: string;
   cmd: LocalEngine['cmd']; q: LocalEngine['q'];
   offline(): void; online(): void; dropNextAck(): void; setClockSkew(ms: number): void;
+  setFlaky(on: boolean): void; exportOps(): Op[];      // added in A6 (seeded flaky network; every op on the device)
   sync(): Promise<SyncCycleResult>;                    // returns { ok: false } when offline
   pushRaw(ops: unknown[]): Promise<PushResponse>;      // for malformed-op scenarios (does not mark local ops)
   pendingOps(): Op[];                                  // this device's unsynced ops, in local order
