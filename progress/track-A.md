@@ -54,7 +54,7 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 
 ## Bugs (AQ2 and integrations)
 Format: `BUG: <case or task id> <what happened> -> <owner track>`
-BUG: A6 createApp sets no `trust proxy`: behind Railway's proxy req.ip is the proxy's address, so every phone of every shop shares the per-IP register limit (10 per 10 minutes) -> B (noted in progress/track-B.md, not changed by A)
+BUG: A6 createApp sets no `trust proxy`: behind Railway's proxy req.ip is the proxy's address, so every phone of every shop shares the per-IP register limit (10 per 10 minutes) -> B (noted in progress/track-B.md, not changed by A). FIXED 13 Dec by A: HOTFIX 8acfbd5.
 
 ## Questions
 Q (A0.8, 5:20 PM): push access. RESOLVED 5:30 PM: pushed with the alderido46 account.
@@ -144,6 +144,13 @@ Decisions (A6, 13 Dec 2:05 AM). No plan 8 contract changed; the harness API in d
 
 ## Handoff notes
 (newest first)
+
+### HOTFIX 13 Dec 2:45 AM done
+Done: 8acfbd5 apps/server/src/app.ts `app.set('trust proxy', 1)` (Railway = one proxy hop; req.ip = right-most X-Forwarded-For entry, so per-IP limits are per phone) + test in apps/server/test/register.test.ts (two client IPs, spoofed left-most entry still limited). 5608940 apps/mobile/app.json expo-build-properties android.buildArchs ["arm64-v8a"] (checked with Context7 and the installed plugin types; `npx expo config --type prebuild` resolves).
+Not done: Railway redeploy check; APK built with arm64 only (32-bit armeabi-v7a phones and x86 emulators will not install it).
+Next step: wait for the human's APK bug list; one HOTFIX commit per bug. I3 still todo: an unfinished local merge of origin/track/b (B17, conflict only in progress/track-B.md: keep the HEAD side) was found and aborted at session start; redo with `git merge origin/track/b` during I3.
+Verify: npm run verify -> verify: OK (260 passed, 1 skipped).
+Gotchas: with trust proxy on, a server run directly on a LAN (no proxy) trusts a client-sent X-Forwarded-For for its limits; fine for the demo.
 
 ### A6 13 Dec 2:05 AM done
 Done: packages/scenarios/src/harness/{types,server,device,harness,helpers}.ts (HTTP client for health, admin shop, register, summary; virtual phone = core LocalEngine on node:sqlite + runSyncCycle + fetch/chaos transports; per-scenario harness with the assertions), src/run.ts (runScenarios + CLI: table, --json, --only, --url with --admin-key or ADMIN_KEY), golden scenarios src/scenarios/s05-stale-adjustment.ts (template comments for D11) and s07-lost-ack.ts, registered in src/scenarios/index.ts, test/scenarios.test.ts (14 tests: registry, every scenario in-process, harness failure messages, 12 devices in one shop, live mode with the right and a wrong admin key and a dead URL, shop codes, the register limit without the key). Server: apps/server/src/sync/inProcessServer.ts + package.json export "./in-process"; routes/devices.ts and app.ts (admin key skips the register limit, D65). HOTFIX 72d7b12 earlier this session: owner and EAS projectId in apps/mobile/app.json (B8 unblocked).
