@@ -18,7 +18,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D10 | Seed generator, out/seed-ops.json | A3 | done | 1976 ops, checksum d13912542d600b0c, 1.5s |
 | D9 | App: settings screen | C1, C2 | done | SettingsScreen + 3 section components; verify OK |
 | D2 | i18n refresh after I3 | I3 | todo | |
-| D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
+| D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | done | 10 PASS in-process; 22 scenario tests passing (Railway run needs ADMIN_KEY) |
 | D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
 | D2 | i18n refresh after I4 | I4 | todo | |
@@ -33,6 +33,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 ## Scenario results (D11)
 | Run | Where (in-process / Railway) | PASS | FAIL (ids) |
 |---|---|---|---|
+| 1 | in-process | 10 | - |
 
 ## Dry runs (D14)
 | Run | Time | Total minutes | Problems |
@@ -45,6 +46,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D11 13 Dec 2:39 AM done
+Done: Implemented packages/scenarios/src/scenarios/util.ts (re-exports must, openConflicts, ScenarioFailure, shortSum from ../harness/helpers) and scenarios s01-customer-edit.ts, s02-void-vs-correct.ts, s03-oversell.ts, s04-duplicate-payment.ts, s06-clock-skew.ts, s08-partial-batch.ts, s09-duplicate-customer.ts, s10-network-flap.ts, registered in id order S01-S10 in packages/scenarios/src/scenarios/index.ts.
+Not done: Live Railway scenario run (`$env:ADMIN_KEY = '<key>'; npm run scenarios -- --url https://innovationirl-production.up.railway.app`) awaits Track A's ADMIN_KEY in person.
+Next step: Run D14 (`docs/demo/DEMO_SCRIPT.md`, `BACKUP.md`, `docs/qa/JUDGE_QA.md`, `docs/slides/final.{md,pdf}`) and D2 I3 i18n refresh once I3/B17 settles.
+Verify: npm run scenarios -> 10 passed, 0 failed (in-process server); npx vitest run packages/scenarios -> 1 file, 22 passed.
+Gotchas: Resolving duplicate_payment (S04) and duplicate_customer (S09) via apply_alternative clears the underlying conflict from foldShop, so q.conflict(conflictId) may return null instead of status 'resolved' (checked `c === null || c.status === 'resolved'` plus empty openConflicts and 0 server openConflicts).
 
 ### D9 12 Dec 11:42 PM done
 Done: Implemented SettingsScreen.tsx with ProfileAndStockSection.tsx (shop profile field-level errors + changedFieldsOnly, language switcher, default low-stock units), SecuritySection.tsx (Change PIN modal with PIN_CHANGED audit log, conditional biometric toggle, manual lock), and ServerPrivacyDangerSection.tsx (HTTPS/LAN badge, URL save, registration form, privacy indicators, 2-step WIPE confirmation with pending warning).
