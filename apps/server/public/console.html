@@ -3,10 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>KhataSetu console</title>
+    <title>KhataSetu Live Console</title>
+    <link rel="stylesheet" href="/console/console.css" />
   </head>
-  <body style="font-family: system-ui, sans-serif; padding: 24px">
-    <h1>KhataSetu console</h1>
-    <p>Console coming in B4.</p>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>KhataSetu Live Console</h1>
+          <p class="subtitle">Real-time sync, idempotency, and checksum monitor</p>
+        </div>
+        <div id="status-badge" class="badge muted">Disconnected</div>
+      </header>
+
+      <section id="login-view" class="card login-card">
+        <h2>Console Login</h2>
+        <form id="login-form">
+          <label for="admin-key">Admin Key</label>
+          <input id="admin-key" type="password" autocomplete="current-password" required placeholder="Enter admin key" />
+          <button type="submit">Sign in</button>
+          <p id="login-error" class="error-text" hidden></p>
+        </form>
+      </section>
+
+      <section id="console-view" hidden>
+        <div class="toolbar card">
+          <label for="shop-select">Shop</label>
+          <select id="shop-select"></select>
+          <span id="shop-stats" class="stats-text"></span>
+          <button id="test-event-btn" type="button" class="secondary">Send test event</button>
+        </div>
+
+        <section class="card feed-card">
+          <h2>Live Event Feed</h2>
+          <p id="feed-empty" class="subtitle">Waiting for sync events...</p>
+          <ul id="feed-list" class="feed-list"></ul>
+        </section>
+      </section>
+    </main>
+    <script src="/console/console.js"></script>
   </body>
 </html>
