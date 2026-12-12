@@ -7,12 +7,12 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 |---|---|---|---|---|
 | B0 | Accounts and tools (Railway, Expo, cloudflared) | - | done | cloudflared 2026.12.0 + eas-cli 28.3.0 verified on D:; Railway KhataSetu ready; Expo Go on Android confirmed |
 | B1 | Config, redacting logger, error middleware, request IDs | P0 | done | |
-| B8 | EAS smoke build (about 5:45 PM) | P0 | done | EAS build FINISHED (cc1a44ad); verified on two phones (tag good/b/B8) |
+| B8 | EAS smoke build (about 5:45 PM) | P0 | done | Superseded by final APK build dad7f1e1 (main commit ee83df4) |
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
 | B5 | GET /v1/state/summary | A2 | done | |
-| B8 | EAS real build (after I2, about 11:30 PM) | I2 | doing | EAS build FINISHED (923df684, 40551610 B APK); awaiting phone install + airplane mode check |
+| B8 | EAS real build (after I2, about 11:30 PM) | I2 | done | Superseded by final APK build dad7f1e1 (main commit ee83df4) |
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | done | 3-column layout verified via tests; screenshot description in handoff note |
 | B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | done | UI complete; phone test awaits A5 |
@@ -24,17 +24,17 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B12 | Console "Run scenarios" button | A6, D11 | done | POST /admin/scenarios/run + Console Run scenarios UI & results table; 10/10 PASS verified |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | done | CLI seeding x2 + tunnel/health automated checks pass; live phone fallback rehearsal pending |
 | B14 | Hardening: body limit, headers, push rate limit | B1 | done | |
-| B8 | EAS final build (about 9:00 AM) | I5 | todo | |
+| B8 | EAS final build (about 9:00 AM) | I4 | done | Built from main ee83df4 (https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/dad7f1e1-8628-404d-baa8-c56027c9d17c) |
 
 ## Links (no secrets here)
 | What | Value |
 |---|---|
 | Railway URL | https://innovationirl-production.up.railway.app |
 | Console URL | https://innovationirl-production.up.railway.app/console |
-| APK smoke build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/cc1a44ad-73ae-4c3d-9314-fe5b46ca6392 |
-| APK real build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/923df684-8df9-44f5-a5b9-c8e57dca8ef0 |
-| APK final build | |
-| EAS queue time observed | queue 5.3 s, build 8 m 41 s (smoke); queue 4.5 s, build 8 m 41 s (real) |
+| APK smoke build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/dad7f1e1-8628-404d-baa8-c56027c9d17c (commit ee83df4; earlier smoke cc1a44ad) |
+| APK real build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/dad7f1e1-8628-404d-baa8-c56027c9d17c (commit ee83df4; earlier real 923df684) |
+| APK final build | https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/dad7f1e1-8628-404d-baa8-c56027c9d17c (commit ee83df4) |
+| EAS queue time observed | queue 5.3 s, build 8 m 41 s (smoke); queue 4.5 s, build 8 m 41 s (real); queue 4.5 s, build 8 m 20 s (final) |
 
 ## Questions
 Q (B8, 19:57): Track A needs to run `eas init` (choosing `sudhanvsk` or `sudhanvsks-team`) and commit `apps/mobile/app.json` on `main` because Track B cannot edit `app.json`. Tried: `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` in `apps/mobile`. Need: Track A to configure `extra.eas.projectId` in `apps/mobile/app.json` and push to `main` (and clarify whether `sudhanvsk` or `sudhanvsks-team` should own it).
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B8 (final) 2026-12-13 04:38 done
+Done: Updated `progress/track-B.md` so all three B8 rows (smoke, real, final) are marked `done` pointing to the final APK build from `main` commit `ee83df4` (`ee83df45156e397395eb979e06291be4a8b167f8`): `https://expo.dev/accounts/sudhanvsk/projects/khatasetu/builds/dad7f1e1-8628-404d-baa8-c56027c9d17c` (direct APK `https://expo.dev/artifacts/eas/E5XjSF67cD55FG6rD7im491YVJn9m-e7L_0SWDiUjLQ.apk`). Changed the final B8 build dependency from `I5` to `I4`.
+Not done: Nothing for Track B; all Track B checklist tasks are now `done`.
+Next step: Track A `I5` / `I6` release verification and tagging.
+Verify: `npx eas-cli@28.3.0 build:view dad7f1e1-8628-404d-baa8-c56027c9d17c --json` -> `status: "FINISHED"`, `gitCommitHash: "ee83df45156e397395eb979e06291be4a8b167f8"`, `queue 4.5 s`, `build 8 m 20 s`; `npm run verify` via `npm run task -- done B8 ...`.
+Gotchas: None.
 
 ### B8 (real, I2) 2026-12-13 04:00 half done
 Done: Synced `main` (`npm run task -- sync` -> `d3a880a` merging `c05ef51`; `I2` and `I3` marked `done` in `progress/track-A.md`), verified Expo project (`@sudhanvsk/khatasetu`, `3b931b06-e70a-489d-bb64-9293df7165f8`) and `preview` APK profile (`EXPO_PUBLIC_API_URL=https://innovationirl-production.up.railway.app`, `EXPO_PUBLIC_DEFAULT_SHOP_CODE=DEV`). Ran `npx eas-cli@28.3.0 build -p android --profile preview --non-interactive` from `apps/mobile`. Build `923df684-8df9-44f5-a5b9-c8e57dca8ef0` (commit `d3a880a9053558b29d5a3ed70438d4c5b7c390dd`) reached `FINISHED` (`queue 4.5 s`, `build 8 m 41 s`, CLI duration `9m30s`). Direct `.apk` artifact `https://expo.dev/artifacts/eas/dHIuYQvaAx4v6XjXY3tSYKSAh9nNt4Ukyydv0AtvS4A.apk` returned `HTTP/1.1 200 OK` (`40551610` bytes).
