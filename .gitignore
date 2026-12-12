@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+apps/mobile/android/
+apps/mobile/ios/
+*.db
+*.db-*
+.env
+.env.local
+apps/server/data/
+*.apk
+*.aab
+.DS_Store
+.claude/settings.local.json
+*.log

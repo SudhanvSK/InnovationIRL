@@ -1,0 +1,34 @@
+{
+  "name": "khatasetu",
+  "private": true,
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "typecheck": "node scripts/typecheck.mjs",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm run test && node -e \"console.log('verify: OK')\"",
+    "dev:server": "npm run dev -w @khata/server",
+    "dev:app": "npm run start -w @khata/mobile",
+    "scenarios": "tsx packages/scenarios/src/run.ts",
+    "seed:generate": "tsx packages/seed/src/generate.ts",
+    "i18n:check": "tsx apps/mobile/src/i18n/check.ts",
+    "shop": "npm run shop -w @khata/server --",
+    "task": "node scripts/task.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "eslint": "9.39.5",
+    "eslint-config-expo": "58.0.4",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,47 @@
+# Progress: Track D (money features, seed data, scenarios, story)
+
+Status values: `todo`, `doing`, `done`, `blocked`. Only Track D edits this file.
+Set a row to `doing` when you start it and `done` when `npm run task -- done <ID>` succeeded. Write a handoff note at the end of every task.
+
+| ID | Task | Depends on | Status | Notes |
+|---|---|---|---|---|
+| D0 | Setup, read plan | - | todo | |
+| D1 | Seed data JSON (25 customers, 40 products) | - | todo | write in <drive>:\hackignite-scratch until the repo exists |
+| D3 | Checkpoint 1 slides (due 5:45 PM) | - | todo | |
+| D2 | i18n: en complete, kn, hi, check.ts | P0 | todo | |
+| D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | todo | |
+| D4 | Reports: daily and monthly summaries | P0 | todo | |
+| D8 | App: activity (audit) screen | P0 | todo | |
+| D2 | i18n refresh after I2 | I2 | todo | |
+| D6 | App: reminders list + composer | C1, D5 | todo | |
+| D7 | App: summaries screen + bar chart | C1, D4 | todo | |
+| D10 | Seed generator, out/seed-ops.json | A3 | todo | B13 and A9 wait for this |
+| D9 | App: settings screen | C1, C2 | todo | |
+| D2 | i18n refresh after I3 | I3 | todo | |
+| D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
+| D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | todo | |
+| D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
+| D2 | i18n refresh after I4 | I4 | todo | |
+| D13 | README.md, CREDITS.md | - | todo | |
+
+## Seed generator results (D10)
+| Run | Ops | Checksum (first 16) | Low stock | Time |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+
+## Scenario results (D11)
+| Run | Where (in-process / Railway) | PASS | FAIL (ids) |
+|---|---|---|---|
+
+## Dry runs (D14)
+| Run | Time | Total minutes | Problems |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+
+## Questions
+(none yet)
+
+## Handoff notes
+(newest first)
