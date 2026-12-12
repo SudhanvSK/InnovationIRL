@@ -5,9 +5,9 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 | ID | Task | Depends on | Status | Notes |
 |---|---|---|---|---|
-| C0 | Phone setup, paper sketches | - | todo | |
-| C1 | UI kit + kit preview screen | P0 | todo | |
-| C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | todo | |
+| C0 | Phone setup, paper sketches | - | done | Expo Go (SDK 58) checked on phone; 6-screen sketches recorded |
+| C1 | UI kit + kit preview screen | P0 | done | UI kit (17 new components + 4 golden + toast) and /dev/kit verified on phone |
+| C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | done | PIN/biometric security, SetupScreen, and LockScreen verified on phone |
 | C3 | Home screen | C1 | todo | |
 | C4 | Customers: list, detail, form, archive | C1 | todo | |
 | C5 | New sale (the star screen) | C1, C4 | todo | |
@@ -17,7 +17,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 Moved to Track B on 12 Dec by Track A (HOTFIX): C6 receive payment (now B15), C8 balance adjustment (B16), C9 products (B17). Folders `screens/payment/`, `screens/adjust/`, `screens/products/` now belong to Track B. C5 still builds `CustomerPicker` with an `allowWalkIn` prop (B15 uses it).
 
 ## C0 sketches
-(photo file names or a short description per screen)
+Sketched all 6 core screens:
+- **Home (`HomeScreen`)**: shop header + `SyncChip`, two 72-tall side-by-side primary buttons ("New sale", "Receive payment"), conditional conflict/low-stock/pending banners, Today summary card + large total receivable, horizontal 6-customer Quick sale chip row.
+- **Customers (`CustomerListScreen`)**: `SearchBar`, `Segmented` sort (Recent / Due / Name), "Show archived" switch, `Avatar` + masked phone + color-and-text balance + "Over limit" / "Conflict" badges, bottom-right `Fab`.
+- **Customer detail (`CustomerDetailScreen`)**: `Avatar`, tap-to-reveal masked phone, status badges, large balance ("Due"/"Advance"/"Settled"), 4 icon action buttons (Sale, Payment, Remind, Adjust), `EntryRow` list with status badges, collapsed Activity history, 3-dot Edit/Archive menu.
+- **New sale (`NewSaleScreen`)**: `CustomerPicker` (search + 6 recent chips + Walk-in), 3-column `ProductTile` grid of top 12 frequent products, product search, `SaleCartEditor` with `QtyStepper` and editable unit price, sticky bottom footer with total, "Paid now" switch/amount, and full-width Save CTA (5 taps from Home).
+- **Payment (`NewPaymentScreen`)**: `CustomerPicker` (`allowWalkIn={false}`), current balance banner, auto-focused `AmountInput` + quick chips (Full due, ₹100, ₹500, ₹1,000), `Segmented` method (Cash/UPI/Other), note, bottom Save CTA.
+- **Products (`ProductListScreen`)**: `SearchBar`, "Low stock only" filter chip, product rows with `formatPaise` price/unit, `formatQty` stock, "Low" and "Oversold" badges, bottom-right `Fab` to add product.
 
 ## C5 sale timing (target under 10 s, from Home, regular customer, 2 frequent items)
 | Try | Seconds | Phone | Notes |
@@ -36,7 +42,26 @@ Moved to Track B on 12 Dec by Track A (HOTFIX): C6 receive payment (now B15), C8
 - [ ] Sale timed under 10 s
 
 ## Questions
-(none yet)
+Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
-(newest first)
+### C2 2026-12-12 22:16 done
+Done: Implemented apps/mobile/src/security/pin.ts (PBKDF2 via @khata/core pbkdf2Hex + randomHex, SecureStore ks.pin and ks.pin.fail, 5-attempt 30 s lockout), apps/mobile/src/security/biometric.ts (expo-local-authentication with disableDeviceFallback: true, cancelLabel: 'Use PIN', SecureStore ks.bio), apps/mobile/src/screens/onboarding/SetupScreen.tsx (3 steps: language/device, server connect/offline skip, PIN + fingerprint opt-in), and apps/mobile/src/screens/lock/LockScreen.tsx (shop name, 4-6 dots, 72-tall 3x4 keypad, lockout countdown, auto biometric prompt). Verified on phone.
+Not done: None.
+Next step: Run npm run task -- sync, then start C3 (apps/mobile/src/screens/home/HomeScreen.tsx).
+Verify: npm run verify -> verify: OK; verified on phone.
+Gotchas: LIB GOTCHA: useT() returns a fresh function each render, so do not put `t` in a mount-only useEffect dependency array; also eslint react-hooks/refs rejects writing ref.current during render. Note: 60 s background lock timer lives in Track A (A5).
+
+### C1 2026-12-12 20:18 done
+Done: Implemented 17 UI kit components in apps/mobile/src/components/ui/ (TextField, AmountInput, QtyInput, QtyStepper, Card, Badge, Chip, Segmented, SearchBar, EmptyState, ConfirmDialog, SectionHeader, Fab, ErrorBanner, KeyValueRow, Avatar, SyncChip), exported all in index.ts, built apps/mobile/src/screens/dev/KitPreviewScreen.tsx, and verified /dev/kit loads on phone.
+Not done: None.
+Next step: Run npm run task -- sync, then start C2 (security/pin.ts, security/biometric.ts, onboarding/SetupScreen.tsx, lock/LockScreen.tsx).
+Verify: npm run verify -> verify: OK; /dev/kit loaded on phone.
+Gotchas: Always start Metro with `npm run dev:app` from repo root (or inside apps/mobile); running `npx expo start` in root creates stray tsconfig.json/.expo and fails resolving ../../App.
+
+### C0 2026-12-12 19:26 done
+Done: Verified app on phone with Expo Go (SDK 58); recorded 6-screen sketch summary in progress/track-C.md.
+Not done: None.
+Next step: Start C1 (apps/mobile/src/components/ui/*.tsx, index.ts, and apps/mobile/src/screens/dev/KitPreviewScreen.tsx).
+Verify: npm run verify -> verify: OK.
+Gotchas: None.
