@@ -14,7 +14,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | done | commit P0.7 |
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | done | pushed main, track/b, track/c, track/d and tags at 5:30 PM |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
-| A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | doing | |
+| A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | done | commits A1 x4; decisions D1-D12 under Questions |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | todo | |
 | A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | todo | |
 | I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | |
@@ -27,7 +27,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | I4 | Integration 4 (5:00 AM), demo on APK | CLAUDE | all | todo | |
 | I5 | Integration 5 (8:45 AM), feature freeze | CLAUDE | all | todo | |
 | I6 | Integration 6 (11:00 AM), tag `release` | CLAUDE | all | todo | |
-| AQ1 | Pure-fold tests, one per scenario row | ANY | A1 | todo | |
+| AQ1 | Pure-fold tests, one per scenario row | ANY | A1 | todo | mostly covered by A1: packages/core/src/fold/foldShop.test.ts has one test per 7.3 row |
 | AQ2 | Manual two-phone run of TEST_CASES.md | ANY | I3 | todo | |
 | AQ3 | LIBRARY_NOTES gotchas from all progress files | ANY | - | todo | |
 | AQ4 | Measurements (below) | ANY | A5 | todo | |
@@ -53,8 +53,30 @@ Format: `BUG: <case or task id> <what happened> -> <owner track>`
 ## Questions
 Q (A0.8, 5:20 PM): push access. RESOLVED 5:30 PM: pushed with the alderido46 account.
 
+Decisions (A1, 12 Dec 7:15 PM). Plan 7.2 left these open; no contract in plan 8 changed.
+- D1: concurrent(): ops of one device are never concurrent; an op not yet acked (serverSeq null) counts as seq +infinity (the answer every replica gets after the ack).
+- D2: dedupe keeps the acked copy of an opId (lowest serverSeq). Callers pass non-rejected ops; an op object carrying `rejected: true` is also dropped (all copies).
+- D3: duplicate_payment needs both payments to be ACTIVE root payments (payment.create), not only "not voided", so "Void the second one" always targets an active entry. Walk-in is skipped (cash sales on two counters are normal).
+- D4: void of a superseded entry raises void_vs_correct only if it cancels at least one correction below it; every non-voided descendant (also competing losers) becomes conflict_voided.
+- D5: correct(T) with T conflict_superseded is treated like superseded (R conflict_superseded, competing_correction with kept = null).
+- D6: ledger ops of a customer with no create (walk-in excepted), product ops and sale lines of a product never created, and updates ordered before their create are ignored (the server rejects such ops anyway).
+- D7: walk-in is a virtual customer in every ShopState (name "Walk-in / cash", createdHlc 0000000000000-0000-d000000000) and is part of the checksum.
+- D8: merge members keep their own balance; the representative holds the group sum. Receivable totals must sum only customers with merged_into_id NULL.
+- D9: archived_with_balance uses the balance of the customer's merge group; U = last writer of the archived field.
+- D10: stale_adjustment detectedHlc = max(adjustment hlc, first concurrent op hlc); detail keeps the first 10 unseen ops plus a count; balanceNowPaise = the customer's own balance.
+- D11: validateOpShape returns INVALID_VALUE when only refine rules fail (sale totals, adjust target, delta 0, merge self), INVALID_SCHEMA otherwise. Correction kind mismatch = UNKNOWN_REFERENCE (as the brief lists). Creating the walk-in id = DUPLICATE_ENTITY_ID.
+- D12: oversell has no concurrency condition (as plan 7.2): only the sale line that takes stock from >= 0 to < 0 raises it.
+
 ## Handoff notes
 (newest first)
+
+### A1 12 Dec 7:15 PM done
+Done: packages/core/src/fold/{canonical,conflicts,customers,ledger,merges,products,settings,resolutions,checksum,foldShop}.ts, fold/testkit.ts (SimWorld/SimDevice/SimServer: deterministic devices + sequencing server, reusable by A2/A3/A4/A6 tests), validate/validateOp.ts (validateOpForServer, new validateRawOpForServer). Per-aggregate functions for the A3 projector: foldCustomerProfile, foldCustomerLedger, foldMerges + groupBalances, detectDuplicateCustomers, detectArchivedWithBalance, foldProduct + activeSaleLines, foldSettings, foldResolutions / applyResolutions, buildConflictView(record, names, resolution). Not exported from src/index.ts (A3 imports them by path; foldShop, stateChecksum and the validators were already exported).
+Tests: foldShop.test.ts (one per plan 7.3 row, 12 tests), canonical, ledger, aggregates, checksum, conflicts (views), validate/validateOp.test.ts, fold.property.test.ts (1,000 seeds x 3 devices x 40 ops, offline windows, lost acks, injected bad ops; convergence, shuffle + duplicate invariance, 4 invariants, per-aggregate = foldShop, concurrent() = ground truth). Mutation check: an off-by-one in concurrent(), a wrong dedupe, a missing sort, a missing conflict_voided are each caught.
+Not done: nothing in A1.
+Next step: A2 (apps/server/src/sync): processOne = receipt lookup, then `validateRawOpForServer(raw, rt.known, { authDeviceId, maxSeq })`, insert JSON of the PARSED op (result.op), addToKnown. Then A3 projector with the per-aggregate functions above.
+Verify: npm run test -w @khata/core -> 131 passed (17 files), ~10 s, property test ~8 s. FOLD_PROPERTY_SEEDS=5000 FOLD_PROPERTY_SEED_START=1001 -> 51 passed in 36 s. npm run verify -> verify: OK (141 passed, 2 skipped, 42 s). foldShop over 5,000 ops: 23 ms on Node, checksum 15 ms (scratch bench).
+Gotchas: A2 must store the zod-parsed op, because zod trims names: device and server payloads must be byte-identical or checksums drift. A3 must build ops already trimmed/normalized (run OpSchema before insert), give voids and corrections the entry's own customerId (also after a merge), never archive the merge source (it would raise archived_with_balance), and keep the walk-in row in customers. Property test env: FOLD_PROPERTY_SEEDS, FOLD_PROPERTY_SEED_START (replay a failing seed), FOLD_PROPERTY_STATS=1 (conflict kind counts).
 
 ### A0.8 12 Dec 5:35 PM done
 Done: main, track/b, track/c, track/d and tags good/a/P0, good/a/P0.1 to P0.9 on GitHub (checked with git ls-remote). P0.9 added the rule: commit and push only with the personal GitHub account registered with the organisers. README.md rewritten to the Phase 0 state (noted in progress/track-D.md).
