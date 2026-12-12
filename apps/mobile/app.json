@@ -16,6 +16,12 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "owner": "sudhanvsk",
+    "extra": {
+      "eas": {
+        "projectId": "3b931b06-e70a-489d-bb64-9293df7165f8"
+      }
     }
   }
 }
