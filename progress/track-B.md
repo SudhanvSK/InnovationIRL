@@ -22,7 +22,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B16 | App: Balance adjustment (was C8) | P0 | done | moved from Track C on 12 Dec |
 | B17 | App: Products, detail, form, stock adjust (was C9) | P0 | done | moved from Track C on 12 Dec |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
-| B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
+| B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | done | CLI seeding x2 + tunnel/health automated checks pass; live phone fallback rehearsal pending |
 | B14 | Hardening: body limit, headers, push rate limit | B1 | done | |
 | B8 | EAS final build (about 9:00 AM) | I5 | todo | |
 
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B13 2026-12-13 02:45 done
+Done: Added idempotent DEMO seeding script [seedShop.ts](file:///d:/hackignite/apps/server/scripts/seedShop.ts) (`npx tsx apps/server/scripts/seedShop.ts --shop DEMO`), automated tests in [seedShop.test.ts](file:///d:/hackignite/apps/server/test/seedShop.test.ts), and fallback/keep-warm/seeding runbook + rehearsal log in [FALLBACK.md](file:///d:/hackignite/docs/deploy/FALLBACK.md). Automated checks passed: CLI seeding x2 against scratch DATA_DIR (`applied=1976` then `applied=0, duplicate=1976`, `maxSeq=1976`, `checksum=d13912542d600b0c`), local Express + `cloudflared` tunnel + `1.1.1.1` DNS `/health` (`200 OK`), and Railway `/health` keep-warm (`200 OK`).
+Not done: Live phone rehearsals for Fallback 1 (`Settings > Server URL` + sync on two phones) and Fallback 2 (hotspot LAN + Windows firewall inbound 8080 rule) are marked pending in `docs/deploy/FALLBACK.md` for manual execution with phones.
+Next step: Run live phone fallback rehearsal when demo phones are connected, then proceed to `B12` (once `D11` and `A6` land) or `B8` builds.
+Verify: `npm run verify` -> `verify: OK` (`Test Files 39 passed | 1 skipped (40)`, `Tests 260 passed | 1 skipped (261)`).
+Gotchas: Local ISP/router DNS did not immediately resolve newly created `*.trycloudflare.com` subdomains, whereas `1.1.1.1` resolved them cleanly (documented in `docs/deploy/FALLBACK.md`).
 
 ### HOTFIX by Track A 2026-12-13 done
 Done: JudgeScreen.tsx: fetchServerSummary() is real since A5; null now means offline (Force offline included), not connected, or server unreachable. The note and toast use the new key `judge.serverUnavailable` ("Server not reachable (offline or not connected)") instead of `judge.notYet`. Nothing else changed.
