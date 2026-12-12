@@ -8,7 +8,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D0 | Setup, read plan | - | done | verify: OK; phone check by human |
 | D1 | Seed data JSON (25 customers, 40 products) | - | done | 25 customers, 40 products validated |
 | D3 | Checkpoint 1 slides (due 5:45 PM) | - | done | CP1.md, CP1.pdf, img/*.png |
-| D2 | i18n: en complete, kn, hi, check.ts | P0 | todo | |
+| D2 | i18n: en complete, kn, hi, check.ts | P0 | done | 415 keys in en/kn/hi; 0 missing, 0 mismatches; human phone check after C screens |
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | todo | |
 | D4 | Reports: daily and monthly summaries | P0 | todo | |
 | D8 | App: activity (audit) screen | P0 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D2 12 Dec 6:10 PM done
+Done: Implemented apps/mobile/src/i18n/check.ts (with --fix and param-mismatch detection) and populated en.ts, kn.ts, and hi.ts (415 keys using named exports to match index.ts and glossary terms).
+Not done: Human Kannada reader review of Home, New sale, and Customer detail on phone (pending Track C screens at I2).
+Next step: D5 reports reminders (packages/reports/src/reminders.ts, reminders.test.ts).
+Verify: npm run i18n:check -> used 55 keys | en missing 0 | kn missing 0 | hi missing 0 | param mismatches 0 (exit 0); npm run typecheck + npm run lint passed.
+Gotchas: LIB GOTCHA: TypeScript 6.0 defaults compilerOptions.types to [] and apps/mobile/tsconfig.json does not set "types": ["node"], so apps/mobile/src/i18n/check.ts needs /// <reference types="node" /> to typecheck node:fs and node:path.
 
 ### D3 12 Dec 6:05 PM done
 Done: Added docs/slides/CP1.md (slide text + speaker notes), docs/slides/CP1.pdf (6 slides), and docs/slides/img/{architecture,data-model,sync-push-pull}.png.
