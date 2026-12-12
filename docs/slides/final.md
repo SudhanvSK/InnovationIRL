@@ -34,7 +34,7 @@ Source Markdown for `docs/slides/final.pdf`. Architecture and sync diagrams reus
   1. `0:20` **Airplane Mode ON:** Sub-10 s 3-item sale (Ramesh) + ₹500 UPI payment (Lakshmi).
   2. `1:20` **Kill App Offline:** Reopen -> PIN gate -> balances intact -> 3 queued ops in Outbox.
   3. `2:00` **Reconnect + Idempotency:** Auto-sync -> Console `3 applied` -> **Replay last batch** + **Drop next ack** -> zero duplicates.
-  4. `3:20` **Two-Phone Conflicts:** Simultaneous offline phone edits, stale adjustment (`₹1,300` -> `Make it ₹1,000`), and Sunflower Oil `-1` oversell.
+  4. `3:20` **Two-Phone Conflicts:** Simultaneous offline phone edits, stale adjustment (`screen balance + ₹200` -> `Make it <target>`), resolve on A, then **Sync now** on Phone B, plus Sunflower Oil `-1` oversell.
   5. `5:10` **Merchant Value + Proof:** Kannada reminder share sheet, monthly bar chart, Console **Run scenarios** `10/10 PASS`, Phone **Integrity check** `0 mismatches`.
 
 ---
@@ -77,7 +77,7 @@ Source Markdown for `docs/slides/final.pdf`. Architecture and sync diagrams reus
 - **Device Lock & Keys:** Mandatory 4 to 6 digit PIN (PBKDF2 hash, 5-attempt 30 s lockout, 60 s background lock) + optional fingerprint; secrets (`ks.dbkey`, `ks.token`, `ks.pin`) kept in hardware-backed Android Keystore (`SecureStore`).
 - **Encrypted Storage (APK):** `expo-sqlite` with `useSQLCipher: true` encrypts `khata.db` on disk; Settings > Privacy displays live encryption, token, PIN, and HTTPS status.
 - **Token Auth & Revocation:** Devices authenticate via Bearer tokens hashed (`sha256`) on the server; lost phones can be instantly revoked via `/admin/devices/:id/revoke`.
-- **Zero-PII Logging & Isolation:** Redacting server logger and SSE live console never log customer names, phone numbers, or secrets; reminders export strictly one customer's entries.
+- **Zero-PII Logging, Transport & Isolation:** HTTPS to Railway (plain `http` only on the LAN fallback); redacting logger and SSE console never log customer names, phone numbers, or secrets; reminders export strictly one customer's entries.
 
 ---
 
