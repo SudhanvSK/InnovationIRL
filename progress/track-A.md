@@ -19,7 +19,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | done | decisions D23-D36 under Questions; no plan 8 contract changed; A4 unblocked |
 | I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | early round I2a done 12 Dec 10:35 PM (tag int/I2a): C0-C2, B1, B2, B4, B9-B11, B14, D0-D5, D8, D12 |
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | done | decisions D37-D48 under Questions; additive API only, no plan 8 contract changed; A5, A6 unblocked |
-| A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | todo | |
+| A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | doing | |
 | A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | todo | |
 | I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | todo | |
 | A9 | Performance: 5,000 seed ops under 15 s | CLAUDE | A5, D10 | todo | |

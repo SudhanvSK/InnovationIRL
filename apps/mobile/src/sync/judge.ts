@@ -1,57 +1,102 @@
-// Judge and sync API (plan.md 8.7) for Track B's judge and sync screens. Phase 0: stubs except insertDevFixtures.
-import { insertDevFixtures as insertFixtureRows, type AuditItem, type IntegrityReport, type SimulateRequest, type StateSummary } from '@khata/core';
+// Judge and sync API (plan.md 8.7) for Track B's judge and sync screens.
+import {
+  insertDevFixtures as insertFixtureOps,
+  SimulateResponse,
+  StateSummary,
+  type AuditItem,
+  type IntegrityReport,
+  type SimulateRequest,
+} from '@khata/core';
+import { resetApp } from '@/app-init';
 import { getEngine } from '@/data/engine';
+import { getToken } from '@/db/secrets';
+import { t } from '@/i18n';
 import { useDataStore } from '@/state/dataStore';
-import { useSyncStore } from '@/state/syncStore';
-
-const NOT_YET = 'Not implemented yet (A5)';
+import { correctedNow, deviceNow, getClockState, setSkewMs } from './clock';
+import {
+  dropNextAck as engineDropNextAck,
+  isOffline,
+  noteLocalWrite,
+  replayLast,
+  scheduleSync,
+  serverUrl,
+  setFlaky as engineSetFlaky,
+  setForceOffline as engineSetForceOffline,
+  syncNowManual,
+} from './engine';
+import { requestJson } from './transport';
 
 export function setForceOffline(on: boolean): void {
-  useSyncStore.getState().patch({ forceOffline: on });
+  engineSetForceOffline(on);
 }
+
 export function dropNextAck(): void {
-  // TODO(A5)
+  engineDropNextAck();
 }
+
 export function setFlaky(on: boolean): void {
-  void on; // TODO(A5)
+  engineSetFlaky(on);
 }
+
 export async function syncNow(): Promise<{ ok: boolean; pushed: number; pulled: number; duplicates: number; rejected: number; message: string }> {
-  return { ok: false, pushed: 0, pulled: 0, duplicates: 0, rejected: 0, message: NOT_YET };
+  const r = await syncNowManual();
+  return { ok: r.ok, pushed: r.pushed, pulled: r.pulled, duplicates: r.duplicates, rejected: r.rejected, message: r.message };
 }
+
 export async function replayLastBatch(mode: 'same_batch' | 'new_batch'): Promise<{ ok: boolean; replayed: boolean; applied: number; duplicates: number; rejected: number; message: string }> {
-  void mode;
-  return { ok: false, replayed: false, applied: 0, duplicates: 0, rejected: 0, message: NOT_YET };
+  const r = await replayLast(mode);
+  return { ok: r.ok, replayed: r.replayed, applied: r.applied, duplicates: r.duplicates, rejected: r.rejected, message: r.message };
 }
+
+/** Server-side "other counter" op. Bypasses Force offline on purpose; this phone pulls it on its next sync. */
 export async function simulateOtherCounter(req: SimulateRequest): Promise<{ ok: boolean; message: string }> {
-  void req;
-  return { ok: false, message: NOT_YET };
+  const token = getToken();
+  if (!token) return { ok: false, message: t('sync.notRegistered', 'This phone is not connected to a shop yet: Settings > Server and sync > Connect') };
+  const res = await requestJson(`${serverUrl()}/v1/dev/simulate`, { method: 'POST', token, body: req }, SimulateResponse);
+  if (!res.ok) return { ok: false, message: res.message };
+  scheduleSync(300);
+  return { ok: true, message: res.data.message };
 }
+
 export function runIntegrityCheck(): IntegrityReport {
   return getEngine().integrity();
 }
+
 export function rebuildProjections(): IntegrityReport {
   const r = getEngine().rebuild();
   useDataStore.getState().bump();
   return r;
 }
+
+/** GET /v1/state/summary. null when offline (Force offline included), not registered, or the request failed. */
 export async function fetchServerSummary(): Promise<StateSummary | null> {
-  return null; // TODO(A5)
+  const token = getToken();
+  if (!token || isOffline()) return null;
+  const res = await requestJson(`${serverUrl()}/v1/state/summary`, { method: 'GET', token }, StateSummary);
+  return res.ok ? res.data : null;
 }
+
 export function setClockSkew(ms: number): void {
-  void ms; // TODO(A5)
+  setSkewMs(ms);
 }
+
 export function getClockInfo(): { deviceNow: number; correctedNow: number; offsetMs: number; skewMs: number; lastHlc: string } {
-  const now = Date.now();
-  return { deviceNow: now, correctedNow: now, offsetMs: 0, skewMs: 0, lastHlc: getEngine().clock.last() };
+  const c = getClockState();
+  return { deviceNow: deviceNow(), correctedNow: correctedNow(), offsetMs: c.offsetMs, skewMs: c.skewMs, lastHlc: getEngine().clock.last() };
 }
+
 export function getSyncLog(limit = 50): AuditItem[] {
   return getEngine().q.audit({ category: 'sync', limit });
 }
+
+/** Wipe the local DB and secure keys, back to setup (same as Settings > Wipe). */
 export async function resetDevice(): Promise<void> {
-  throw new Error('NOT_IMPLEMENTED: resetDevice (task A5)');
+  await resetApp();
 }
-/** Dev data. Before A3: writes projection rows directly. From A3 on: the same data through real commands. */
+
+/** Dev data through real commands (8 products, 5 customers, 10 entries): real ops that sync. Idempotent. */
 export function insertDevFixtures(): void {
-  insertFixtureRows(getEngine().db);
+  insertFixtureOps(getEngine().db, correctedNow());
   useDataStore.getState().bump();
+  noteLocalWrite();
 }

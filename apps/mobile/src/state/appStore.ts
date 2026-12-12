@@ -11,6 +11,8 @@ type AppState = {
   setOnboarded: (on: boolean) => void;
   lock: () => void;
   unlock: () => void;
+  /** Device reset: back to the init gate (no screen renders until initApp() finishes again). */
+  reset: () => void;
 };
 
 export const useAppStore = create<AppState>((set) => ({
@@ -23,4 +25,5 @@ export const useAppStore = create<AppState>((set) => ({
   setOnboarded: (onboarded) => set({ onboarded }),
   lock: () => set({ locked: true }),
   unlock: () => set({ locked: false }),
+  reset: () => set({ ready: false, initError: null, onboarded: false, locked: false }),
 }));
