@@ -97,7 +97,12 @@ export function CustomerPicker({ value, onChange, allowWalkIn = true }: Customer
             onPress={() => router.push(routes.newCustomer())}
             style={({ pressed }) => [styles.newLink, pressed && styles.pressed]}
           >
-            <MaterialCommunityIcons name="account-plus" size={18} color={colors.primary} />
+            <MaterialCommunityIcons
+              name="account-plus"
+              size={18}
+              color={colors.primary}
+              accessibilityLabel={t('customers.newCustomer', 'New customer')}
+            />
             <Text style={styles.newLinkText}>{`+ ${t('customers.newCustomer', 'New customer')}`}</Text>
           </Pressable>
         }
@@ -135,23 +140,29 @@ export function CustomerPicker({ value, onChange, allowWalkIn = true }: Customer
       ) : (
         <View style={styles.recentWrap}>
           <Text style={styles.recentLabel}>{t('sale.recentCustomers', 'Recent customers')}</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.chipsRow}
-          >
-            {allowWalkIn ? (
-              <Chip
-                label={t('sale.walkIn', 'Walk-in (cash)')}
-                icon="cash"
-                onPress={() => onChange(WALKIN_CUSTOMER_ID)}
-              />
-            ) : null}
-            {recent.map((c) => (
-              <Chip key={c.id} label={c.name} onPress={() => onChange(c.id)} />
-            ))}
-          </ScrollView>
+          {!allowWalkIn && recent.length === 0 ? (
+            <Text style={styles.emptyRecent}>
+              {t('sale.noRecentCustomers', 'No recent customers yet. Search or add one.')}
+            </Text>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.chipsRow}
+            >
+              {allowWalkIn ? (
+                <Chip
+                  label={t('sale.walkIn', 'Walk-in (cash)')}
+                  icon="cash"
+                  onPress={() => onChange(WALKIN_CUSTOMER_ID)}
+                />
+              ) : null}
+              {recent.map((c) => (
+                <Chip key={c.id} label={c.name} onPress={() => onChange(c.id)} />
+              ))}
+            </ScrollView>
+          )}
         </View>
       )}
     </Card>
@@ -190,5 +201,6 @@ const styles = StyleSheet.create({
   },
   recentWrap: { gap: spacing.xs },
   recentLabel: { fontSize: fontSize.sm, fontWeight: '600', color: colors.muted },
+  emptyRecent: { fontSize: fontSize.sm, color: colors.muted, paddingVertical: spacing.xs },
   chipsRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.xs },
 });

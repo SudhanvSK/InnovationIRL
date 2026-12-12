@@ -55,7 +55,7 @@ export function QtyStepper({ qtyMilli, unit, onChange, minMilli = STEP_MILLI }: 
             pressed && styles.pressed,
           ]}
         >
-          <MaterialCommunityIcons name="minus" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="minus" size={22} color={colors.text} accessibilityLabel={t('ui.decreaseQty', 'Decrease quantity')} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -73,7 +73,7 @@ export function QtyStepper({ qtyMilli, unit, onChange, minMilli = STEP_MILLI }: 
           onPress={() => onChange(qtyMilli + STEP_MILLI)}
           style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="plus" size={22} color={colors.primary} />
+          <MaterialCommunityIcons name="plus" size={22} color={colors.primary} accessibilityLabel={t('ui.increaseQty', 'Increase quantity')} />
         </Pressable>
       </View>
 

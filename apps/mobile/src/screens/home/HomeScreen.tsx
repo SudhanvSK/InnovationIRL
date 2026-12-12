@@ -55,7 +55,12 @@ export default function HomeScreen() {
           }}
           style={({ pressed }) => [styles.actionBtn, styles.primaryBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="cart-plus" size={26} color={colors.primaryText} />
+          <MaterialCommunityIcons
+            name="cart-plus"
+            size={26}
+            color={colors.primaryText}
+            accessibilityLabel={t('home.newSale', 'New sale')}
+          />
           <Text style={styles.primaryLabel} numberOfLines={2}>
             {t('home.newSale', 'New sale')}
           </Text>
@@ -70,7 +75,12 @@ export default function HomeScreen() {
           }}
           style={({ pressed }) => [styles.actionBtn, styles.secondaryBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="cash-plus" size={26} color={colors.primary} />
+          <MaterialCommunityIcons
+            name="cash-plus"
+            size={26}
+            color={colors.primary}
+            accessibilityLabel={t('home.receivePayment', 'Receive payment')}
+          />
           <Text style={styles.secondaryLabel} numberOfLines={2}>
             {t('home.receivePayment', 'Receive payment')}
           </Text>
@@ -100,7 +110,7 @@ export default function HomeScreen() {
       {pendingChanges > 0 ? (
         <ErrorBanner
           tone="info"
-          message={t('home.pendingBanner', '{count} changes waiting to sync', {
+          message={t('home.pendingSyncBanner', '{count} changes waiting to sync', {
             count: pendingChanges,
           })}
           onPress={() => router.push(routes.sync())}

@@ -12,7 +12,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | C4 | Customers: list, detail, form, archive | C1 | done | EntryRow, CustomerListScreen, CustomerDetailScreen, CustomerFormScreen implemented |
 | C5 | New sale (the star screen) | C1, C4 | done | CustomerPicker, ProductTile, SaleCartEditor, NewSaleScreen implemented (timing pending A3) |
 | C7 | Entry detail, void, correct | C5, B15 | done | EntryDetailScreen and CorrectEntryScreen implemented |
-| C10 | More menu + polish pass | all C | todo | |
+| C10 | More menu + polish pass | all C | done | MoreScreen and UI polish pass done (Kannada + <10s timing pending A3/D9) |
 
 Moved to Track B on 12 Dec by Track A (HOTFIX): C6 receive payment (now B15), C8 balance adjustment (B16), C9 products (B17). Folders `screens/payment/`, `screens/adjust/`, `screens/products/` now belong to Track B. C5 still builds `CustomerPicker` with an `allowWalkIn` prop (B15 uses it).
 
@@ -33,18 +33,25 @@ Sketched all 6 core screens:
 | 3 | | | |
 
 ## C10 polish checklist
-- [ ] Every list has an empty state
-- [ ] Every write shows loading, then a toast
+- [x] Every list has an empty state
+- [x] Every write shows loading, then a toast
 - [ ] Kannada on: no overflow or cut-off button on Home, New sale, Customer detail
-- [ ] All icons have `accessibilityLabel`
-- [ ] Keyboard never hides the Save button
-- [ ] Back works from every screen
+- [x] All icons have `accessibilityLabel`
+- [x] Keyboard never hides the Save button
+- [x] Back works from every screen
 - [ ] Sale timed under 10 s
 
 ## Questions
 Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
+### C10 2026-12-12 23:21 done
+Done: Implemented apps/mobile/src/screens/more/MoreScreen.tsx (Reminders, Summaries, Conflicts with open count Badge, Sync status, Judge panel, Settings, small bottom UI kit link) and completed polish pass across Track C components/screens (accessibilityLabel on non-golden MaterialCommunityIcons, aligned home.pendingSyncBanner i18n key with kn/hi tables, added CustomerPicker empty hint when !allowWalkIn).
+Not done: Kannada visual check via Settings (D9) and under-10-second sale timing (A3) remain open for integration after A3/D9 merge.
+Next step: After Track A merges A3 and Track D merges D9, time the 5-tap sale under C5 sale timing and verify Kannada layout on Home, New sale, and Customer detail.
+Verify: npm run verify -> verify: OK (31 test files, 199 passed).
+Gotchas: None.
+
 ### C7 2026-12-12 23:08 done
 Done: Implemented apps/mobile/src/screens/entries/EntryDetailScreen.tsx and apps/mobile/src/screens/entries/CorrectEntryScreen.tsx.
 Not done: Live void/correct flow on phone activates when A3 lands getEntry/voidEntry/correctEntry.

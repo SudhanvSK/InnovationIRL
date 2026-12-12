@@ -26,7 +26,7 @@ export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
         pressed && styles.pressed,
       ]}
     >
-      {icon ? <MaterialCommunityIcons name={icon} size={18} color={iconColor} /> : null}
+      {icon ? <MaterialCommunityIcons name={icon} size={18} color={iconColor} accessibilityLabel={label} /> : null}
       <Text style={[styles.label, { color: fg }]}>{label}</Text>
     </Pressable>
   );

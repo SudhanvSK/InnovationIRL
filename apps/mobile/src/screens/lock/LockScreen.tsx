@@ -161,7 +161,12 @@ export default function LockScreen() {
     <SafeAreaView style={styles.overlay} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.header}>
         <View style={styles.lockIcon}>
-          <MaterialCommunityIcons name="lock" size={28} color={colors.primary} />
+          <MaterialCommunityIcons
+            name="lock"
+            size={28}
+            color={colors.primary}
+            accessibilityLabel={t('lock.title', 'Locked')}
+          />
         </View>
         <Text style={styles.shop} numberOfLines={1}>
           {shopName}
@@ -228,7 +233,12 @@ export default function LockScreen() {
                         onPress={() => void handleBiometricPress()}
                         style={({ pressed }) => [styles.key, pressed && styles.keyPressed]}
                       >
-                        <MaterialCommunityIcons name="fingerprint" size={32} color={colors.primary} />
+                        <MaterialCommunityIcons
+                          name="fingerprint"
+                          size={32}
+                          color={colors.primary}
+                          accessibilityLabel={t('lock.useFingerprint', 'Unlock with fingerprint')}
+                        />
                       </Pressable>
                     );
                   }
@@ -247,7 +257,12 @@ export default function LockScreen() {
                           pressed && styles.keyPressed,
                         ]}
                       >
-                        <MaterialCommunityIcons name="backspace-outline" size={28} color={colors.text} />
+                        <MaterialCommunityIcons
+                          name="backspace-outline"
+                          size={28}
+                          color={colors.text}
+                          accessibilityLabel={t('lock.backspace', 'Backspace')}
+                        />
                       </Pressable>
                     );
                   }

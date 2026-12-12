@@ -40,6 +40,7 @@ export function EntryRow({ entry, onPress }: EntryRowProps) {
           name={KIND_ICON[entry.kind]}
           size={22}
           color={isVoided ? colors.muted : colors.primary}
+          accessibilityLabel={entry.kind}
         />
       </View>
 

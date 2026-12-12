@@ -206,7 +206,12 @@ export function SaleCartEditor({ lines, onChange }: SaleCartEditorProps) {
                   onPress={() => removeLine(line.productId)}
                   style={({ pressed }) => [styles.removeBtn, pressed && styles.pressed]}
                 >
-                  <MaterialCommunityIcons name="delete" size={22} color={colors.danger} />
+                  <MaterialCommunityIcons
+                    name="delete"
+                    size={22}
+                    color={colors.danger}
+                    accessibilityLabel={t('sale.removeItem', 'Remove {name}', { name: line.name })}
+                  />
                 </Pressable>
               </View>
 
@@ -227,7 +232,12 @@ export function SaleCartEditor({ lines, onChange }: SaleCartEditorProps) {
                   <Text style={styles.unitPriceText}>
                     {`${formatPaise(line.unitPricePaise)}/${line.unit}`}
                   </Text>
-                  <MaterialCommunityIcons name="pencil" size={16} color={colors.primary} />
+                  <MaterialCommunityIcons
+                    name="pencil"
+                    size={16}
+                    color={colors.primary}
+                    accessibilityLabel={t('sale.changeUnitPrice', 'Change unit price')}
+                  />
                 </Pressable>
 
                 <MoneyText paise={lineTotalOf(line.qtyMilli, line.unitPricePaise)} size="lg" />

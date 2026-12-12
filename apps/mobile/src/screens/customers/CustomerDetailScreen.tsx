@@ -92,7 +92,12 @@ export default function CustomerDetailScreen() {
           onPress={() => setMenuOpen(true)}
           style={({ pressed }) => [styles.menuTrigger, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="dots-vertical" size={26} color={colors.text} />
+          <MaterialCommunityIcons
+            name="dots-vertical"
+            size={26}
+            color={colors.text}
+            accessibilityLabel={t('customers.menu', 'Customer options')}
+          />
         </Pressable>
       }
     >
@@ -120,6 +125,11 @@ export default function CustomerDetailScreen() {
                   name={showPhone ? 'eye-off' : 'eye'}
                   size={20}
                   color={colors.primary}
+                  accessibilityLabel={
+                    showPhone
+                      ? t('customers.hidePhone', 'Hide phone number')
+                      : t('customers.showPhone', 'Show phone number')
+                  }
                 />
               </Pressable>
             ) : null}
@@ -157,7 +167,12 @@ export default function CustomerDetailScreen() {
           onPress={() => router.push(routes.newSale(customer.id))}
           style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="cart-plus" size={24} color={colors.primary} />
+          <MaterialCommunityIcons
+            name="cart-plus"
+            size={24}
+            color={colors.primary}
+            accessibilityLabel={t('customers.actionSale', 'Sale')}
+          />
           <Text style={styles.actionLabel} numberOfLines={2}>
             {t('customers.actionSale', 'Sale')}
           </Text>
@@ -169,7 +184,12 @@ export default function CustomerDetailScreen() {
           onPress={() => router.push(routes.newPayment(customer.id))}
           style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="cash-plus" size={24} color={colors.primary} />
+          <MaterialCommunityIcons
+            name="cash-plus"
+            size={24}
+            color={colors.primary}
+            accessibilityLabel={t('customers.actionPayment', 'Payment')}
+          />
           <Text style={styles.actionLabel} numberOfLines={2}>
             {t('customers.actionPayment', 'Payment')}
           </Text>
@@ -181,7 +201,12 @@ export default function CustomerDetailScreen() {
           onPress={() => router.push(routes.reminder(customer.id))}
           style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="bell-ring" size={24} color={colors.primary} />
+          <MaterialCommunityIcons
+            name="bell-ring"
+            size={24}
+            color={colors.primary}
+            accessibilityLabel={t('customers.actionRemind', 'Remind')}
+          />
           <Text style={styles.actionLabel} numberOfLines={2}>
             {t('customers.actionRemind', 'Remind')}
           </Text>
@@ -193,7 +218,12 @@ export default function CustomerDetailScreen() {
           onPress={() => router.push(routes.adjust(customer.id))}
           style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="scale-balance" size={24} color={colors.primary} />
+          <MaterialCommunityIcons
+            name="scale-balance"
+            size={24}
+            color={colors.primary}
+            accessibilityLabel={t('customers.actionAdjust', 'Adjust')}
+          />
           <Text style={styles.actionLabel} numberOfLines={2}>
             {t('customers.actionAdjust', 'Adjust')}
           </Text>
@@ -236,6 +266,7 @@ export default function CustomerDetailScreen() {
             name={historyOpen ? 'chevron-up' : 'chevron-down'}
             size={24}
             color={colors.muted}
+            accessibilityLabel={t('customers.history', 'History')}
           />
         </Pressable>
 

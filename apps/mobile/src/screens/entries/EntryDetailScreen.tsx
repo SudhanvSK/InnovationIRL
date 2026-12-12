@@ -185,7 +185,12 @@ export default function EntryDetailScreen() {
               style={styles.customerLink}
             >
               <Text style={styles.customerLinkText}>{entry.customerName}</Text>
-              <MaterialCommunityIcons name="chevron-right" size={18} color={colors.primary} />
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={18}
+                color={colors.primary}
+                accessibilityLabel={entry.customerName}
+              />
             </Pressable>
           }
         />

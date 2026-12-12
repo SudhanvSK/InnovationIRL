@@ -77,7 +77,12 @@ export default function CustomerListScreen() {
           <MoneyText paise={item.balancePaise} kind="balance" size="lg" />
           <Text style={styles.balanceLabel}>{balanceLabel}</Text>
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
+        <MaterialCommunityIcons
+          name="chevron-right"
+          size={22}
+          color={colors.muted}
+          accessibilityLabel={item.name}
+        />
       </Pressable>
     );
   };
