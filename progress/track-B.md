@@ -14,7 +14,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B5 | GET /v1/state/summary | A2 | todo | |
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
-| B10 | App: Sync screen | P0 | todo | |
+| B10 | App: Sync screen | P0 | done | |
 | B9 | App: Judge panel | P0, A5 | todo | |
 | B11 | App: Conflict inbox + detail | P0 | todo | |
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | todo | |
@@ -38,6 +38,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### B10 2026-12-12 17:58 done
+Done: Implemented `apps/mobile/src/screens/sync/SyncScreen.tsx` with sync status chip, pending/rejected counts, last sync time, cursor, local vs server 8-char monospace checksum with match/mismatch badge, Sync now button with loading spinner, outbox list (`useOutbox(100)` with status badges and rejectCode), and sync log (`getSyncLog(50)`).
+Not done: Live phone check awaits A5 sync wiring.
+Next step: Implement B11 (`apps/mobile/src/screens/conflicts/ConflictListScreen.tsx`, `ConflictDetailScreen.tsx`) and B9 (`apps/mobile/src/screens/judge/JudgeScreen.tsx`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 17 test files).
+Gotchas: None.
 
 ### B14 2026-12-12 17:57 done
 Done: Added `apps/server/src/middleware/security.ts` (`securityHeaders`, `bodyLimitErrorHandler` for 413, `pushRateLimit` 120 req/min per device), updated `rateLimit.ts` to pass `(req, res)` to `key`, mounted them in `apps/server/src/app.ts` (with `requireDevice` + `pushRateLimit()` on `/v1/sync/push` before `syncRouter`), and added `apps/server/test/security.test.ts`.
