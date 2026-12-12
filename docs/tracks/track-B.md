@@ -18,12 +18,13 @@ progress/track-B.md. Keep answers short.
 ```
 
 ## Context
-KhataSetu is an offline-first ledger app for small shops (kirana). Phones record sales, payments and stock offline as immutable "ops" and sync them with our server. The server stores ops idempotently (replays never duplicate), validates them, and computes a checksum of the shop state. Your job: everything around the sync core: auth, registration, the live console that makes sync visible to judges, deployment, the "simulate another counter" endpoint, the scenario-runner button, and three app screens (Judge panel, Sync status, Conflict inbox).
+KhataSetu is an offline-first ledger app for small shops (kirana). Phones record sales, payments and stock offline as immutable "ops" and sync them with our server. The server stores ops idempotently (replays never duplicate), validates them, and computes a checksum of the shop state. Your job: everything around the sync core: auth, registration, the live console that makes sync visible to judges, deployment, the "simulate another counter" endpoint, the scenario-runner button, and the app screens Judge panel, Sync status, Conflict inbox, plus (moved from Track C on 12 Dec) Receive payment, Balance adjustment and Products.
 Track A owns the sync engine itself (`apps/server/src/sync/**`) and all contracts. You call A's functions; you never change them.
 
 ## Owned paths (you may create and edit only these)
 - `apps/server/**` EXCEPT `apps/server/src/sync/**` and `apps/server/src/db/schema.ts`
 - `apps/mobile/src/screens/judge/**`, `apps/mobile/src/screens/sync/**`, `apps/mobile/src/screens/conflicts/**`
+- `apps/mobile/src/screens/payment/**`, `apps/mobile/src/screens/adjust/**`, `apps/mobile/src/screens/products/**` (B15 to B17, moved from Track C on 12 Dec)
 - `docs/deploy/**`
 - `progress/track-B.md`
 
@@ -35,6 +36,7 @@ Track A owns the sync engine itself (`apps/server/src/sync/**`) and all contract
 - From Track A in `apps/server/src/sync/`: `getShopState(db, shopId)`, `buildStateSummary(db, shopId)`, `processOps(db, shopId, authorDeviceId, rawOps, batchId)`, `handlePush`, `handlePull` (signatures: docs/tracks/track-A.md A0.4).
 - Server DB wrapper `apps/server/src/db/db.ts`: `db.run(sql, params)`, `db.get<T>(sql, params)`, `db.all<T>(sql, params)`, `db.tx(() => ...)`. Tables: plan.md section 5.2.
 - App (for B9-B11): `@/sync/judge` (plan 8.7), `@/data` hooks `useSyncInfo`, `useOutbox`, `useConflicts`, `useConflict` (plan 8.6), `@/domain` `resolveConflict` (plan 8.5), `@/components/ui` kit, `@/i18n` `t()`, `@/routes` `routes`.
+- App (for B15-B17): the `@/data` hooks and `@/domain` functions each task names (plan 8.5, 8.6), `@khata/core` helpers `formatPaise`, `parseRupeesInput`, `formatQty`, `parseQtyInput`, `isDecimalUnit`, `formatDateTime`, `WALKIN_CUSTOMER_ID` and the view types, `expo-router` (`router`, `useLocalSearchParams`), `expo-haptics`. Never import `expo-sqlite`, `@/db/*` or `@/sync/*` in these screens.
 
 ## Golden examples to copy
 | Pattern | File |
@@ -240,3 +242,29 @@ Done when: fallback 1 rehearsed once with a phone; seeding DEMO twice is idempot
 Files: `apps/server/src/middleware/security.ts`, `apps/server/src/app.ts`, `apps/server/test/security.test.ts`.
 `express.json({ limit: '2mb' })`; headers on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` for `/v1/*`; `app.disable('x-powered-by')`; push rate limit 120 requests/min per device (use `rateLimit` with key `res.locals.auth.deviceId`, mounted after auth on `/v1/sync/push`). Test: headers present; 3 MB body returns 413.
 Done when: verify OK.
+
+## Moved from Track C on 12 Dec: B15, B16, B17
+Track C is behind, so these three screens moved to Track B (plan.md section 11). The specs below are the old C6, C8 and C9, unchanged except for the notes in this paragraph.
+- Owned folders: `apps/mobile/src/screens/payment/**`, `apps/mobile/src/screens/adjust/**`, `apps/mobile/src/screens/products/**`. Never edit `apps/mobile/src/components/**` or `apps/mobile/src/theme/**` (Track C).
+- UI kit: the spec names Track C's C1 components (TextField, AmountInput, QtyInput, Segmented, Chip, Badge, SearchBar, Fab, ConfirmDialog, EmptyState) and C5's `CustomerPicker`. Run `npm run task -- sync` first and use each one if it is already exported from `@/components/ui` (or `@/components/CustomerPicker`). If one is missing, write a small local version in the same screen folder (for example `screens/products/parts.tsx`, like `screens/judge/JudgeParts.tsx`) with the exact props of the C1 signature in docs/tracks/track-C.md, so it can be swapped later. Never wait for Track C.
+- Usability rules: docs/tracks/track-C.md section "Usability rules" applies to these screens (56 touch targets, Save at the bottom, numeric keyboards, empty states, loading then toast, haptic on save, confirm before destructive actions, `t(key, fallback)` for every string, key format `<screen>.<name>`).
+- Before A3 lands, every `@/domain` write returns `{ ok: false, error: { code: 'INTERNAL', message: 'Not implemented yet (A3)' } }`: show it in a toast, never crash. Test data: More > Judge panel > "Insert dev fixtures".
+- Commit with the B IDs: `npm run task -- done B15 "..."` (a `C6:` message would be rejected on your laptop).
+
+## B15 App: Receive payment (was C6, 40 min)
+File: `apps/mobile/src/screens/payment/NewPaymentScreen.tsx`.
+Params `customerId?`. CustomerPicker with `allowWalkIn={false}` (Track C adds that prop in C5; a local picker in `screens/payment/` must simply not offer walk-in: payments always need a real customer). When selected, show current balance (`useCustomer(id)`). AmountInput (autoFocus) and quick chips: "Full due" (balance, only if > 0), ₹100, ₹500, ₹1,000. Segmented method: Cash / UPI / Other. Note TextField. Save -> `recordPayment({ customerId, amountPaise, method, note })`; ok -> show any `value.warnings` messages as an info toast, else success toast "Received {amount} from {name}"; back.
+Done when: payment recorded and balance updates on the customer screen.
+
+## B16 App: Balance adjustment (was C8, 30 min)
+File: `apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx`.
+Params `customerId`. Show current balance. Segmented: "Set balance to" / "Add or reduce". Set mode: AmountInput (0 allowed: if parse gives null for "0", treat "0" as 0) + Switch "This is an advance (customer paid extra)" which makes the target negative. Add mode: Segmented +/- and AmountInput. Reason chips: "Matched with paper book", "Opening balance", "Discount given", "Other" (Other shows a TextField). Preview line: "₹800.00 -> ₹1,000.00 (+₹200.00)". Save -> `adjustBalance({ customerId, targetBalancePaise, reason })`; target equal to current -> disable Save with hint "No change".
+Done when: adjustment recorded.
+
+## B17 App: Products, stock (was C9, 75 min)
+Files: `apps/mobile/src/screens/products/ProductListScreen.tsx`, `ProductDetailScreen.tsx`, `ProductFormScreen.tsx`, `StockAdjustScreen.tsx`.
+List: SearchBar, Chip "Low stock only", rows: name, price per unit (`formatPaise(price)` + " / " + unit), stock (`formatQty(stockMilli, unit)`), Badge "Low" (warning) if `isLow`, Badge "Oversold" (danger) if `isNegative`. Fab "Add product" -> `routes.newProduct()`.
+Detail (`useProduct(id)`, `useStockMoves(id)`): big stock (danger if negative), price, low-stock level, category; buttons "Add stock", "Count stock", "Edit" (`routes.productEdit(id)`), "Archive" (`updateProduct(id, { archived: true })`, confirm). Moves list: kind icon, `deltaMilli` with sign (+ green, - red) via `formatQty`, time, device, note; inactive moves (from voided sales) greyed with "Voided".
+Form: name, unit chips (pcs, kg, g, l, ml, pack, dozen), price per unit (AmountInput), low-stock level (QtyInput), category chips (Grains, Pulses, Oil, Essentials, Spices, Dairy, Snacks, Household, Personal care, Vegetables, Other), opening stock (QtyInput, create only). Save -> `createProduct` / `updateProduct` (changed fields only).
+StockAdjust (`routes.stock(productId)`): Segmented "Add stock" (mode delta, positive, reason restock) / "Set counted stock" (mode count, reason count) / "Remove" (mode delta, negative value, reason chips damage/return/other). QtyInput, note, preview "12 kg -> 22 kg". Save -> `adjustStock({ productId, mode, valueMilli, reason, note })`.
+Done when: restock and count change stock on the phone (after A3).
