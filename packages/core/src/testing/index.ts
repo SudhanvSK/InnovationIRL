@@ -1,26 +1,38 @@
 // Node-only helpers for tests, scenarios and tools: `import { createTestDb } from '@khata/core/testing'`.
 // Never import this from the app (it uses node:sqlite).
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import type { SqlDb, SqlParams } from '../local/sqlDb';
 import { migrateDevice } from '../local/schema';
 
 type SqlValue = string | number | null;
 
-/** SqlDb over node:sqlite. `tx` uses BEGIN IMMEDIATE / COMMIT / ROLLBACK; nested calls join the outer one. */
+/**
+ * SqlDb over node:sqlite. `tx` uses BEGIN IMMEDIATE / COMMIT / ROLLBACK; nested calls join the outer one.
+ * Prepared statements are cached by SQL text (core's hot paths use constant SQL strings), like a phone adapter should.
+ */
 export function createNodeSqlDb(path = ':memory:'): SqlDb & { close(): void } {
   const db = new DatabaseSync(path);
   let depth = 0;
   const args = (params?: SqlParams): SqlValue[] => params ?? [];
+  const cache = new Map<string, StatementSync>();
+  const prepare = (sql: string): StatementSync => {
+    let s = cache.get(sql);
+    if (!s) {
+      s = db.prepare(sql);
+      cache.set(sql, s);
+    }
+    return s;
+  };
   return {
     run(sql, params) {
-      const r = db.prepare(sql).run(...args(params));
+      const r = prepare(sql).run(...args(params));
       return { changes: Number(r.changes) };
     },
     get<T>(sql: string, params?: SqlParams): T | undefined {
-      return db.prepare(sql).get(...args(params)) as T | undefined;
+      return prepare(sql).get(...args(params)) as T | undefined;
     },
     all<T>(sql: string, params?: SqlParams): T[] {
-      return db.prepare(sql).all(...args(params)) as T[];
+      return prepare(sql).all(...args(params)) as T[];
     },
     exec(sql) {
       db.exec(sql);
@@ -41,6 +53,7 @@ export function createNodeSqlDb(path = ':memory:'): SqlDb & { close(): void } {
       }
     },
     close() {
+      cache.clear();
       db.close();
     },
   };

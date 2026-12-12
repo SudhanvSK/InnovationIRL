@@ -1,14 +1,13 @@
-// Dev fixtures: synthetic rows written straight into projection tables so screens have data before A3.
-// Judge panel button "Insert dev fixtures". Idempotent (INSERT OR REPLACE). Synthetic phones only (9000000001..).
+// Dev fixtures (Judge panel button "Insert dev fixtures"): 5 customers, 8 products and 10 entries written through the
+// real engine commands, so they become ops that sync like anything else (plan.md 8.7). Synthetic phones only (9000000001..).
+// Runs once per device: a second call finds the fixture customer and does nothing.
 import { WALKIN_CUSTOMER_ID } from '../model/primitives';
-import { normalizeName } from '../lib/text';
-import { dayKeyIST } from '../lib/time';
-import { lineTotalOf } from '../lib/money';
+import type { Result } from '../model/errors';
+import type { Unit } from '../model/primitives';
+import { createLocalEngine } from './engine';
 import type { SqlDb } from './sqlDb';
 
-const DEV = 'dfixture01';
-const HLC0 = `0000000000000-0000-${DEV}`;
-const id = (n: number) => `019b0000-0000-7000-8000-${n.toString(16).padStart(12, '0')}`;
+const FALLBACK_DEVICE = 'dfixture01';
 
 const CUSTOMERS: { n: number; name: string; phone: string | null; limit: number | null }[] = [
   { n: 1, name: 'Ramesh Kumar', phone: '9000000001', limit: 200_000 },
@@ -18,8 +17,8 @@ const CUSTOMERS: { n: number; name: string; phone: string | null; limit: number 
   { n: 5, name: 'Manjunath Gowda', phone: '9000000005', limit: null },
 ];
 
-const PRODUCTS: { n: number; name: string; unit: 'pcs' | 'kg' | 'l' | 'pack'; price: number; stock: number; low: number; category: string }[] = [
-  { n: 101, name: 'Sunflower Oil 1L', unit: 'pcs', price: 16_500, stock: 1_000, low: 3_000, category: 'Oil' },
+const PRODUCTS: { n: number; name: string; unit: Unit; price: number; stock: number; low: number; category: string }[] = [
+  { n: 101, name: 'Sunflower Oil 1L', unit: 'pcs', price: 16_500, stock: 5_000, low: 3_000, category: 'Oil' },
   { n: 102, name: 'Rice (Sona Masoori)', unit: 'kg', price: 6_000, stock: 45_000, low: 10_000, category: 'Grains' },
   { n: 103, name: 'Toor Dal', unit: 'kg', price: 14_000, stock: 12_500, low: 5_000, category: 'Grains' },
   { n: 104, name: 'Sugar', unit: 'kg', price: 4_500, stock: 20_000, low: 5_000, category: 'Grains' },
@@ -43,60 +42,47 @@ const ENTRIES: { n: number; customer: number; kind: 'sale' | 'payment'; amount?:
   { n: 210, customer: 2, kind: 'payment', amount: 30_000, method: 'upi', daysAgo: 0 },
 ];
 
-/** Writes 5 customers (+ walk-in), 8 products and 10 entries directly into the projections. */
+function must<T>(r: Result<T>, what: string): T {
+  if (!r.ok) throw new Error(`dev fixtures: ${what} failed: ${r.error.code} ${r.error.message}`);
+  return r.value;
+}
+
+/**
+ * Writes the fixtures as this device's own ops (device id and name from meta; a fixed dev id when meta has none).
+ * Entry times lie in the last 3 days so the dashboard and summaries have data. Idempotent.
+ */
 export function insertDevFixtures(db: SqlDb, now: number = Date.now()): void {
+  if (db.get('SELECT 1 AS x FROM customers WHERE phone = ? AND name = ?', ['9000000001', 'Ramesh Kumar'])) return;
   const DAY = 86_400_000;
-  const price = new Map(PRODUCTS.map((p) => [p.n, p]));
+  const meta = (key: string) => db.get<{ value: string }>('SELECT value FROM meta WHERE key = ?', [key])?.value ?? null;
+  let t = now - 7 * DAY;
+  const engine = createLocalEngine({ db, deviceId: meta('device_id') ?? FALLBACK_DEVICE, deviceName: meta('device_name') ?? 'Dev fixtures', now: () => t });
+  const product = new Map<number, string>();
+  const customer = new Map<number, string>();
   db.tx(() => {
-    db.run(
-      `INSERT OR REPLACE INTO customers (id, name, name_norm, phone, note, credit_limit_paise, archived, merged_into_id, balance_paise,
-        total_credit_paise, total_paid_paise, last_activity_at, created_at, created_hlc, created_by_device, updated_hlc)
-       VALUES (?, 'Walk-in / cash', 'walk-in / cash', NULL, NULL, NULL, 0, NULL, 0, 0, 0, NULL, 0, ?, ?, ?)`,
-      [WALKIN_CUSTOMER_ID, HLC0, DEV, HLC0],
-    );
     for (const p of PRODUCTS) {
-      db.run(
-        `INSERT OR REPLACE INTO products (id, name, name_norm, unit, price_paise, low_stock_milli, category, archived, stock_milli, sold_count, created_at, created_hlc, updated_hlc)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 0, ?, ?, ?)`,
-        [id(p.n), p.name, normalizeName(p.name), p.unit, p.price, p.low, p.category, p.stock, now - 7 * DAY, HLC0, HLC0],
-      );
-    }
-    const balance = new Map<number, { bal: number; credit: number; paid: number; last: number }>();
-    for (const e of ENTRIES) {
-      const at = now - e.daysAgo * DAY - (210 - e.n) * 60_000;
-      const hlc = `${String(at).padStart(13, '0')}-0000-${DEV}`;
-      const lines = (e.lines ?? []).map((l, i) => {
-        const p = price.get(l.product)!;
-        return { i, p, qty: l.qtyMilli, total: lineTotalOf(l.qtyMilli, p.price) };
-      });
-      const amount = e.kind === 'sale' ? lines.reduce((s, l) => s + l.total, 0) : -(e.amount ?? 0);
-      db.run(
-        `INSERT OR REPLACE INTO entries (id, customer_id, kind, amount_paise, status, replaces_id, root_id, method, note, reason, hlc, wall_time, day_key, device_id, op_id, item_count)
-         VALUES (?, ?, ?, ?, 'active', NULL, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?)`,
-        [id(e.n), id(e.customer), e.kind, amount, id(e.n), e.method ?? null, hlc, at, dayKeyIST(at), DEV, id(e.n + 1000), lines.length],
-      );
-      for (const l of lines) {
-        db.run(
-          `INSERT OR REPLACE INTO entry_lines (entry_id, line_no, product_id, name, unit, qty_milli, unit_price_paise, line_total_paise) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          [id(e.n), l.i, id(l.p.n), l.p.name, l.p.unit, l.qty, l.p.price, l.total],
-        );
-      }
-      const b = balance.get(e.customer) ?? { bal: 0, credit: 0, paid: 0, last: 0 };
-      b.bal += amount;
-      if (amount > 0) b.credit += amount;
-      else b.paid += -amount;
-      b.last = Math.max(b.last, at);
-      balance.set(e.customer, b);
+      const r = engine.cmd.createProduct({ name: p.name, unit: p.unit, pricePaise: p.price, lowStockMilli: p.low, category: p.category, openingStockMilli: p.stock });
+      product.set(p.n, must(r, p.name).productId);
+      t += 1000;
     }
     for (const c of CUSTOMERS) {
-      const b = balance.get(c.n) ?? { bal: 0, credit: 0, paid: 0, last: 0 };
-      db.run(
-        `INSERT OR REPLACE INTO customers (id, name, name_norm, phone, note, credit_limit_paise, archived, merged_into_id, balance_paise,
-          total_credit_paise, total_paid_paise, last_activity_at, created_at, created_hlc, created_by_device, updated_hlc)
-         VALUES (?, ?, ?, ?, NULL, ?, 0, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [id(c.n), c.name, normalizeName(c.name), c.phone, c.limit, b.bal, b.credit, b.paid, b.last || null, now - 7 * DAY, HLC0, DEV, HLC0],
-      );
+      const r = engine.cmd.createCustomer({ name: c.name, phone: c.phone, creditLimitPaise: c.limit });
+      customer.set(c.n, must(r, c.name).customerId);
+      t += 1000;
     }
-    db.run('INSERT OR IGNORE INTO devices (id, name, is_simulator) VALUES (?, ?, 0)', [DEV, 'Dev fixtures']);
+    const timed = ENTRIES.map((e) => ({ e, at: now - e.daysAgo * DAY - (210 - e.n) * 60_000 })).sort((a, b) => a.at - b.at);
+    for (const { e, at } of timed) {
+      t = at;
+      const customerId = customer.get(e.customer) ?? WALKIN_CUSTOMER_ID;
+      if (e.kind === 'sale') {
+        const lines = (e.lines ?? []).map((l) => {
+          const p = PRODUCTS.find((x) => x.n === l.product)!;
+          return { productId: product.get(l.product)!, qtyMilli: l.qtyMilli, unitPricePaise: p.price };
+        });
+        must(engine.cmd.recordSale({ customerId, lines }), `sale ${e.n}`);
+      } else {
+        must(engine.cmd.recordPayment({ customerId, amountPaise: e.amount ?? 0, method: e.method ?? 'cash' }), `payment ${e.n}`);
+      }
+    }
   });
 }
