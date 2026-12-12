@@ -17,10 +17,10 @@ Small neighbourhood shops keep customer credit (*khata*) in paper notebooks. Pap
 
 | Resource | Link / Status |
 |---|---|
-| Release APK | Pending (to fill at I5, 9:00 AM) |
-| Sync server (`/health`) | Pending (to fill at I5, 9:00 AM) |
-| Live judge console | Pending (to fill at I5, 9:00 AM) |
-| Demo video | Pending (to fill at I5, 9:00 AM) |
+| Release APK | Pending (to fill at I5, 7:00 AM) |
+| Sync server (`/health`) | Pending (to fill at I5, 7:00 AM) |
+| Live judge console | Pending (to fill at I5, 7:00 AM) |
+| Demo video | Pending (to fill at I5, 7:00 AM) |
 
 ## Features Mapped to Judging Criteria
 
