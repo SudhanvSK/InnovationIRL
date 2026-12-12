@@ -163,9 +163,9 @@ function statusOf(registered: boolean, pending: number): SyncStatus {
   return 'idle';
 }
 
-/** Recompute SyncInfo (counts from the op log, status from the last cycle) and publish it to useSyncStore. */
-export function refreshSyncInfo(): void {
-  if (!hasEngine()) return;
+/** Recompute SyncInfo (counts from the op log, status from the last cycle), publish it; returns the pending count. */
+export function refreshSyncInfo(): number {
+  if (!hasEngine()) return 0;
   const e = getEngine();
   const c = e.db.get<{ p: number; r: number }>(
     "SELECT (SELECT COUNT(*) FROM ops WHERE sync_status = 'pending') AS p, (SELECT COUNT(*) FROM ops WHERE sync_status = 'rejected') AS r",
@@ -194,6 +194,7 @@ export function refreshSyncInfo(): void {
     deviceName: e.deviceName,
     serverUrl: serverUrl(),
   });
+  return pending;
 }
 
 // ---------- cycles ----------
@@ -226,7 +227,7 @@ function afterCycle(r: SyncCycleResult): void {
   if (moved || logged) bump();
 }
 
-async function cycle(): Promise<SyncCycleResult> {
+async function cycle(manual: boolean): Promise<SyncCycleResult> {
   if (!hasEngine()) return failedResult('internal', 'App is not ready');
   const engine = getEngine();
   if (!isRegistered()) {
@@ -237,8 +238,11 @@ async function cycle(): Promise<SyncCycleResult> {
     refreshSyncInfo();
     return failedResult('epoch_changed', epochMessage());
   }
-  s.syncing = true;
-  refreshSyncInfo();
+  // "Syncing" only when the user can expect something: a tap, changes to send, or the first cycle (initial pull).
+  // The quiet 30 s poll keeps the current status, so the chip does not flicker.
+  const pending = refreshSyncInfo();
+  s.syncing = manual || pending > 0 || s.last === null;
+  if (s.syncing) refreshSyncInfo();
   let r: SyncCycleResult;
   try {
     r = await runSyncCycle(engine, makeTransport(), { now: deviceNow, isOffline, chaos });
@@ -268,7 +272,7 @@ function autoSync(): void {
     s.again = true;
     return;
   }
-  void exclusive(cycle);
+  void exclusive(() => cycle(false));
 }
 
 /** Ask for a sync soon. Safe to call after every write: an earlier pending request is kept. */
@@ -287,7 +291,7 @@ export function scheduleSync(delayMs = 1500): void {
 export function syncNowManual(): Promise<SyncCycleResult> {
   if (s.stoppedBy !== 'epoch_changed') s.stoppedBy = null;
   s.nextAllowedAt = 0;
-  return exclusive(cycle);
+  return exclusive(() => cycle(true));
 }
 
 export function replayLast(mode: ReplayMode): Promise<ReplayResult> {
@@ -323,6 +327,12 @@ export function setForceOffline(on: boolean): void {
 
 export function setFlaky(on: boolean): void {
   s.flaky = on;
+  if (!on && s.failures > 0) {
+    // Back to a good network: retry now instead of waiting out the backoff.
+    s.failures = 0;
+    s.nextAllowedAt = 0;
+    scheduleSync(0);
+  }
 }
 
 export function dropNextAck(): void {
