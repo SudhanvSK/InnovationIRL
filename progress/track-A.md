@@ -20,7 +20,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | early round I2a done 12 Dec 10:35 PM (tag int/I2a): C0-C2, B1, B2, B4, B9-B11, B14, D0-D5, D8, D12 |
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | done | decisions D37-D48 under Questions; additive API only, no plan 8 contract changed; A5, A6 unblocked |
 | A5 | App wiring: DB, domain, hooks, SyncEngine, judge API | CLAUDE | A3, A4 | done | decisions D49-D62 under Questions; no plan 8 contract changed; phone check by a human (steps in handoff); A9, I3 unblocked |
-| A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | doing | |
+| A6 | Scenario harness, S05 + S07, runner | CLAUDE | A4 | done | decisions D63-D71 under Questions; additive harness API only, no plan 8 contract changed; D11, B12 unblocked |
 | I3 | Integration 3 (2:30 AM), two-phone e2e | CLAUDE | A5 | todo | |
 | A9 | Performance: 5,000 seed ops under 15 s | CLAUDE | A5, D10 | todo | |
 | A8 | Release APK troubleshooting | CLAUDE | B8 | todo | as needed |
@@ -54,6 +54,7 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 
 ## Bugs (AQ2 and integrations)
 Format: `BUG: <case or task id> <what happened> -> <owner track>`
+BUG: A6 createApp sets no `trust proxy`: behind Railway's proxy req.ip is the proxy's address, so every phone of every shop shares the per-IP register limit (10 per 10 minutes) -> B (noted in progress/track-B.md, not changed by A)
 
 ## Questions
 Q (A0.8, 5:20 PM): push access. RESOLVED 5:30 PM: pushed with the alderido46 account.
@@ -130,8 +131,26 @@ Decisions (A5, 13 Dec 1:00 AM). No plan 8 contract changed (8.5 domain, 8.6 hook
 - D61: simulateOtherCounter bypasses Force offline (plan 8.7) and asks for a pull 300 ms later; fetchServerSummary returns null when offline or not registered. Track B's Judge screen showed "Not implemented yet" for null: HOTFIX commit c8bfaa1 (new key judge.serverUnavailable), noted in progress/track-B.md.
 - D62: insertDevFixtures uses the corrected clock and counts as a local write (pending count, sync in 1.5 s).
 
+Decisions (A6, 13 Dec 2:05 AM). No plan 8 contract changed; the harness API in docs/tracks/track-A.md only gained methods.
+- D63: the harness talks to the server over HTTP only, in both modes. In-process = the real createApp on an in-memory DB at 127.0.0.1:<free port>, from the new apps/server/src/sync/inProcessServer.ts, exported as '@khata/server/in-process' (new "exports" entry in apps/server/package.json; no dependency change). run.ts imports it dynamically, only without --url, so a live run (the console button) loads no server code.
+- D64: one server per run, one shop per scenario: code SCN-<6 char run id>-<scenario id>, random 32-hex join secret (never printed), made on the first newDevice. DEV and DEMO are refused in code. No delete route: SCN- shops pile up on a live server (B told: console list can hide them).
+- D65: a run registers about 25 devices from one IP, over the server's register limit (10 per 10 minutes per IP). devices.ts now skips the limit for a request with the right x-admin-key (app.ts passes config); the runner sends it. Announced in progress/track-B.md. An older server answers 429 and the runner says "deploy main first".
+- D66: additive API: SimDevice.setFlaky(on) (chaos rolls seeded by scenario id + device index, repeatable), SimDevice.exportOps(); runScenarios takes only, scenarios, timeoutMs and returns { passed, failed, results, target } (the old { passed, failed } still there). ScenarioEvent unchanged. helpers.ts: must(result, what), openConflicts(d, kind), ScenarioFailure: Track D's util.ts (D11) can re-export these instead of copying them.
+- D67: assertConverged checks per device: nothing pending, cursor = the shop's max seq from GET /v1/state/summary, checksum = the server's, zero integrity mismatches; it logs "Converged ..." as a running event. A scenario that never calls assertConverged fails. syncAll refuses offline or flaky devices and needs every cycle to end with error null (rejected ops are fine).
+- D68: server seqs are global across shops (ops.server_seq AUTOINCREMENT), so a shop's seqs have gaps on a busy live server: scenarios compare counts.ops, never seq arithmetic (S07 does this).
+- D69: device clock = Date.now() + skew; engine now = device clock + the offset learned at each sync (as A5). pushRaw goes straight to the server (ignores offline, flaky, dropNextAck) and throws if the request fails; replayLastBatch throws unless ok.
+- D70: CLI flags --url, --admin-key (or ADMIN_KEY in the environment, used only with --url), --json, --only S05,S07; exit 0 all pass, 1 any fail, 2 bad arguments; 60 s timeout per scenario. No server reachable: every selected scenario gets a fail event with the reason. In-process runs drop the server's info/warn JSON log lines from console.log (error lines kept), so the table and the --json stream stay clean. The process exits only after stdout is flushed (pipe readers get every line).
+- D71: run.ts never prints the admin key or join secrets; scenario log lines go to the console as events, so they carry no real names or phones (scenario data is synthetic anyway).
+
 ## Handoff notes
 (newest first)
+
+### A6 13 Dec 2:05 AM done
+Done: packages/scenarios/src/harness/{types,server,device,harness,helpers}.ts (HTTP client for health, admin shop, register, summary; virtual phone = core LocalEngine on node:sqlite + runSyncCycle + fetch/chaos transports; per-scenario harness with the assertions), src/run.ts (runScenarios + CLI: table, --json, --only, --url with --admin-key or ADMIN_KEY), golden scenarios src/scenarios/s05-stale-adjustment.ts (template comments for D11) and s07-lost-ack.ts, registered in src/scenarios/index.ts, test/scenarios.test.ts (14 tests: registry, every scenario in-process, harness failure messages, 12 devices in one shop, live mode with the right and a wrong admin key and a dead URL, shop codes, the register limit without the key). Server: apps/server/src/sync/inProcessServer.ts + package.json export "./in-process"; routes/devices.ts and app.ts (admin key skips the register limit, D65). HOTFIX 72d7b12 earlier this session: owner and EAS projectId in apps/mobile/app.json (B8 unblocked).
+Not done: a run against Railway (needs this push deployed: an older server refuses the 11th registration). D11 scenarios (Track D) and the B12 button (Track B).
+Next step: after Railway redeploys main, in PowerShell: `$env:ADMIN_KEY = '<key>'; npm run scenarios -- --url https://innovationirl-production.up.railway.app` (key never in a file) -> S05 PASS, S07 PASS. Then I3, or A9. To add a scenario: copy s05-stale-adjustment.ts, rename the export, add it to src/scenarios/index.ts.
+Verify: npm run verify -> verify: OK (39 files, 259 tests passed, 1 skipped). npm run scenarios -> S05 PASS 440 ms, S07 PASS 300 ms. A separate server process (node --import tsx apps/server/src/index.ts, temp DATA_DIR) + CLI --url --json with the key from ADMIN_KEY -> 2 PASS, only SCN- shops created, no secret in the server log. Mutation: dropNextAck as a no-op -> S07 FAIL "first push: answer lost".
+Gotchas: server seqs are global across shops (D68). The register limit is per IP (D65; and on Railway every phone shares one IP, see Bugs). LIB GOTCHA: vitest 4 prints a Vite "configLoader native" warning for vitest.config.ts; set VITE_CONFIG_NATIVE_IGNORE_WARNING=true to hide it (harmless). Windows PowerShell 5.1 Set-Content -Encoding utf8 adds a BOM (restore files with git checkout, not Set-Content).
 
 ### A5 13 Dec 1:00 AM done
 Done: apps/mobile/src/db/open.ts (expo adapter: statement cache, SQLCipher key, WAL, close, deleteDeviceDb, app meta helpers), db/secrets.ts (ks.dbkey, ks.token with an in-memory token, clearAllSecrets), sync/clock.ts (skew + server offset; engine uses correctedNow), sync/engine.ts (SyncEngine: triggers start, network back, app active, 30 s, 1.5 s after writes; single flight across cycles and replays; backoff; stop kinds; judge switches; SyncInfo), sync/judge.ts (all of plan 8.7 real), sync/transport.ts (requestJson for register, simulate, summary), data/engine.ts (openEngine, renameDevice, logAppEvent), domain/index.ts (writes refresh SyncInfo and schedule a sync; registerDevice, setServerUrl, wipeLocalData, getPrivacyInfo, logSecurityEvent real), app-init.ts (init order, auto-lock, resetApp), state/appStore.ts (reset), app/_layout.tsx (init error: Try again, Reset this device). HOTFIX c8bfaa1 in screens/judge/JudgeScreen.tsx. npm run typecheck found no broken screen.

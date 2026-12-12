@@ -58,6 +58,11 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 ## Handoff notes
 (newest first)
 
+### A6 note by Track A 2026-12-13 done
+Done: two small edits in Track B files for the scenario runner. `apps/server/src/routes/devices.ts`: `devicesRouter(db, config?)`; a register request with the right `x-admin-key` header skips the per-IP limit (10 per 10 minutes), every other request is limited as before. `apps/server/src/app.ts`: passes `config` to `devicesRouter`. Nothing else changed.
+For B12: the runner is ready (`packages/scenarios/src/run.ts`). With `--json`, stdout carries only JSON event lines `{ scenarioId, title, status, detail }` (status `running` several times, then one `pass` or `fail` per scenario); Node warnings go to stderr; exit code 0 all pass, 1 any fail, 2 bad arguments. The admin key can come from `ADMIN_KEY` in the environment instead of `--admin-key`: your spawn passes `env: process.env`, so you can drop `'--admin-key', config.adminKey` from the arguments (keeps the key out of the process list). Each scenario creates its own shop `SCN-<run>-<id>` (never DEV or DEMO); there is no delete route, so these shops pile up: the console shop list may want to hide codes starting with `SCN-`.
+Gotchas: BUG (for B): `createApp` does not set `app.set('trust proxy', 1)`. Behind Railway's proxy `req.ip` is the proxy's address, so the register limit (10 per 10 minutes) is shared by every phone of every shop. Not changed by A.
+
 ### HOTFIX by Track A 2026-12-13 done
 Done: JudgeScreen.tsx: fetchServerSummary() is real since A5; null now means offline (Force offline included), not connected, or server unreachable. The note and toast use the new key `judge.serverUnavailable` ("Server not reachable (offline or not connected)") instead of `judge.notYet`. Nothing else changed.
 
