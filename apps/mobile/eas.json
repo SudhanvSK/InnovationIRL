@@ -7,7 +7,7 @@
     "preview": {
       "android": { "buildType": "apk" },
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://your-app.up.railway.app", "EXPO_PUBLIC_DEFAULT_SHOP_CODE": "DEV" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://innovationirl-production.up.railway.app", "EXPO_PUBLIC_DEFAULT_SHOP_CODE": "DEV" }
     }
   }
 }

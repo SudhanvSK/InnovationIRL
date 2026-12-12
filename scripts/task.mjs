@@ -87,17 +87,40 @@ function cmdDone(id, msg) {
   console.log(`\nDONE ${id} (tag ${tag})`);
 }
 
+// Files git names (tab-indented) when it refuses to start a merge because of local changes.
+function blockingFiles(gitOutput) {
+  return gitOutput
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('\t'))
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 function cmdSync() {
   gitLoud('fetch', 'origin');
-  const r = spawnSync('git', ['merge', '--no-edit', 'origin/main'], { stdio: 'inherit' });
-  if (r.status !== 0) {
+  const r = spawnSync('git', ['merge', '--no-edit', 'origin/main'], { encoding: 'utf8' });
+  if (r.stdout) process.stdout.write(r.stdout);
+  if (r.stderr) process.stderr.write(r.stderr);
+  if (r.status === 0) {
+    console.log('task: sync OK (main merged)');
+    return;
+  }
+  if (gitTry('rev-parse', '-q', '--verify', 'MERGE_HEAD').ok) {
     const conflicts = gitTry('diff', '--name-only', '--diff-filter=U').out;
     console.error('\ntask: MERGE CONFLICT. Do not resolve it yourself. STOP and ask Track A. Files:');
     console.error(conflicts || '(none listed)');
     console.error('To cancel the merge: git merge --abort');
     process.exit(1);
   }
-  console.log('task: sync OK (main merged)');
+  // No merge started: git refused because uncommitted changes would be overwritten.
+  const named = blockingFiles(`${r.stderr ?? ''}\n${r.stdout ?? ''}`);
+  const files = named.length > 0 ? named : changedFiles();
+  console.error('\ntask: SYNC BLOCKED: no merge was started, because these uncommitted files would be overwritten:');
+  console.error(files.length > 0 ? files.map((f) => `  - ${f}`).join('\n') : '  (git named no files: run git status)');
+  console.error('Commit or stash them first, then run npm run task -- sync again:');
+  console.error('  commit: npm run task -- done <TASKID> "<what you did>"');
+  console.error('  stash:  git stash push -u -m before-sync   (after the sync: git stash pop)');
+  process.exit(1);
 }
 
 function cmdRollback(tag) {
