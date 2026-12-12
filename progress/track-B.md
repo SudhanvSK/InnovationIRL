@@ -19,7 +19,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B11 | App: Conflict inbox + detail | P0 | done | |
 | B7 | Admin revoke + POST /v1/dev/simulate | A2 | done | |
 | B15 | App: Receive payment (was C6) | P0 | done | UI complete; real write awaits A3 |
-| B16 | App: Balance adjustment (was C8) | P0 | todo | moved from Track C on 12 Dec |
+| B16 | App: Balance adjustment (was C8) | P0 | done | moved from Track C on 12 Dec |
 | B17 | App: Products, detail, form, stock adjust (was C9) | P0 | todo | moved from Track C on 12 Dec |
 | B12 | Console "Run scenarios" button | A6, D11 | todo | |
 | B13 | Fallbacks (tunnel, LAN), keep-warm, DEMO seeding | D10 | todo | |
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B16 2026-12-12 23:20 done
+Done: Implemented `apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx` using `@/components/ui`, `@/data` (`useCustomer`, `useCustomers`), and `@/domain` (`adjustBalance`). Supports `customerId` param (plus customer picker fallback if absent), current balance display, Segmented mode (`Set balance to` with 0 allowed + advance negative switch, and `Add or reduce` with `+/-`), live preview (`{before} -> {after} ({delta})`), `No change` guard disabling Save, reason chips (`Matched with paper book`, `Opening balance`, `Discount given`, `Other` with custom `TextField`), loading state, light haptic + toast on `ok`, and error banner/toast without navigating on failure.
+Not done: Live phone check on demo device.
+Next step: Start B17 (`apps/mobile/src/screens/products/{ProductListScreen,ProductDetailScreen,ProductFormScreen,StockAdjustScreen}.tsx`).
+Verify: `npm run verify` -> `verify: OK` (typecheck + eslint + 35 test files passed, 1 skipped; 229 passed, 1 skipped).
+Gotchas: None.
 
 ### B15 2026-12-12 23:12 done
 Done: Implemented `apps/mobile/src/screens/payment/NewPaymentScreen.tsx` using `@/components/ui` (`Screen`, `AmountInput`, `Chip`, `Segmented`, `TextField`, `SearchBar`, `Card`, `Avatar`, `KeyValueRow`, `ListRow`, `MoneyText`, `EmptyState`, `ErrorBanner`, `SectionHeader`, `Button`, `showToast`), `@/data` (`useCustomer`, `useCustomers`, `useRecentCustomers`), and `@/domain` (`recordPayment`). Supports `customerId` param, non-walk-in customer picker with recent chips & search, current balance display, quick chips (`Full due` when due > 0, `₹100`, `₹500`, `₹1,000`), Cash/UPI/Other method selector, optional note, validation, loading state, warning/success toasts, haptic on save, and error handling for A3 stub (`Not implemented yet (A3)` never navigates or shows success).
