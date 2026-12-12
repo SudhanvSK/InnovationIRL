@@ -33,6 +33,9 @@ CREATE INDEX sync_events_shop ON sync_events(shop_id, id);
 /** Creates or upgrades the server schema; sets a random server_epoch when the DB is created. */
 export function migrateServer(db: SqlDb): void {
   db.exec('PRAGMA journal_mode = WAL;');
+  // Per connection: wait up to 5 s for another process's write (seed script, shop CLI) instead of failing at once
+  // with "database is locked" (node:sqlite's default busy timeout is 0).
+  db.exec('PRAGMA busy_timeout = 5000;');
   const version = db.get<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
   if (version >= SERVER_SCHEMA_VERSION) return;
   db.tx(() => {

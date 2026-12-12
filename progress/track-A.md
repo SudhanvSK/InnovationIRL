@@ -15,7 +15,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | done | pushed main, track/b, track/c, track/d and tags at 5:30 PM |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | done | commits A1 x4; decisions D1-D12 under Questions |
-| A2 | Server sync: push, pull, shopState | CLAUDE | A1 | todo | |
+| A2 | Server sync: push, pull, shopState | CLAUDE | A1 | done | decisions D13-D22 under Questions; B5, B7 unblocked |
 | A3 | Local engine: commands, projector, queries, integrity | CLAUDE | A1 | todo | |
 | I2 | Integration 2 (11:30 PM) | CLAUDE | A2, A3 | todo | |
 | A4 | Sync client + 2-device e2e test | CLAUDE | A2, A3 | todo | |
@@ -42,6 +42,8 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 | What | Value | When |
 |---|---|---|
 | `npm run verify` time | | |
+| Server: processOps 3,000 ops in chunks of 200, file DB on Windows (one fsync per op transaction) | 7.5 s | 12 Dec, A2 |
+| Server: pull 3,000 ops in pages of 1,000 | 43 ms | 12 Dec, A2 |
 | APK size | | |
 | Cold start (APK, offline) | | |
 | Credit sale, regular customer (stopwatch) | | |
@@ -67,8 +69,27 @@ Decisions (A1, 12 Dec 7:15 PM). Plan 7.2 left these open; no contract in plan 8 
 - D11: validateOpShape returns INVALID_VALUE when only refine rules fail (sale totals, adjust target, delta 0, merge self), INVALID_SCHEMA otherwise. Correction kind mismatch = UNKNOWN_REFERENCE (as the brief lists). Creating the walk-in id = DUPLICATE_ENTITY_ID.
 - D12: oversell has no concurrency condition (as plan 7.2): only the sale line that takes stock from >= 0 to < 0 raises it.
 
+Decisions (A2, 12 Dec 8:00 PM). No contract in plan 8 changed. handlePull's query values widened from string to unknown (Express may pass arrays; strings still compile).
+- D13: shop runtime = one per (db object, shop) in a WeakMap, built lazily from `ops` and caught up from the table on every call and inside every op transaction, so ops written by another process (seed script) are seen without a restart. After an unexpected push error the shop's runtime is dropped and rebuilt on the next call.
+- D14: batch replay = same (shop, batchId), same device and same hash of `ops` (sentAt may change on a retry): the stored response with replayed true and a fresh serverTime (the phone derives its clock offset from it). Same batchId with another body or device: processed op by op, `batch_hash_mismatch` logged, the first batch row is kept (INSERT OR IGNORE).
+- D15: receipts are keyed by opId only (plan 5.2 key). An op without a usable opId (not a string, or over 100 chars) is rejected INVALID_SCHEMA with no receipt and result opId ''.
+- D16: envelope deviceId different from the token's device = 400 BAD_REQUEST (the per-op check WRONG_DEVICE still covers ops inside a valid envelope).
+- D17: handlePush answers the 500 itself (INTERNAL) and keeps the committed ops; no batch row is stored for a failed request, so the retry (same batchId) is processed op by op: duplicates, then the rest applied.
+- D18: processOps publishes the op events and, if anything was applied, conflict events for conflict ids that are new and a checksum event; handlePush adds the batch event. So Track B's simulate (B7) shows on the console with no extra code. Summaries carry amounts, counts, methods and field names only (no names, phones, notes, reasons). A clock_skew event is published when |sentAt - server time| > 5 min.
+- D19: pull caps limit at 1000 instead of rejecting it; malformed after/limit (not digits, negative, arrays, limit 0) = 400. The pull devices list includes revoked devices (their ops still need a name), unlike GET /v1/devices. The last page's checksum is the fold cache at the shop's max seq.
+- D20: StateSummary counts: customers excludes walk-in and merged-away customers (archived included); entries counts every entry version; openConflicts = conflicts without a resolution; duplicatesSeen = sum(seen_count - 1); rejected = rejected receipts.
+- D21: `PRAGMA busy_timeout = 5000` in migrateServer (connection setting, DDL unchanged): node:sqlite defaults to 0, so the seed script or shop CLI writing at the same time made pushes fail with "database is locked".
+- D22: sync_events rows: batch, batch_replay, batch_hash_mismatch, op_rejected, push_error (none for pulls, which run every 30 s per phone). Durability kept at SQLite defaults (synchronous FULL); see the 7.5 s measurement if A9 needs speed.
+
 ## Handoff notes
 (newest first)
+
+### A2 12 Dec 8:00 PM done
+Done: apps/server/src/sync/shopState.ts (getShopState + runtime: known sets, maxSeq, fold cache, catch-up; buildStateSummary; shopDevices), push.ts (handlePush: envelope 400, batch replay, processOps loop with one transaction per op: receipt lookup, validateRawOpForServer, insert of the PARSED op with RETURNING server_seq, receipt; events; 500 path), pull.ts (handlePull: paging with limit+1, checksum on the last page, devices, pull event), summaries.ts (masked console text), routes.ts (no more 501 wrapper), testkit.ts (shop/device rows, per-device op maker). apps/server/src/db/schema.ts: busy_timeout. Tests: push.test.ts (13), pull.test.ts (6), shopState.test.ts (5), routes.test.ts (3, real app on port 0). Mutation check: no receipt lookup, raw payload stored, no batch replay, hasMore off by one, checksum on every page, no catch-up, walk-in counted are each caught. Server tests also pass on a scratch merge with origin/track/b (48 tests).
+Not done: nothing in A2.
+Next step: A3 (packages/core/src/local/**): projector with the A1 per-aggregate functions, then commands (8.5), applyRemote, markPushResults, queries (8.6), integrity/rebuild, local.equivalence.test.ts. A4 then talks to this server through createApp on port 0 (see routes.test.ts for the setup).
+Verify: npm run test -w @khata/server -> 32 passed (5 files). npm run verify -> verify: OK.
+Gotchas: LIB GOTCHA: node:sqlite's busy timeout is 0, so a second connection's write fails at once with "database is locked"; set PRAGMA busy_timeout per connection. LIB GOTCHA: on Windows run vitest/verify/task from D:\hackignite (PowerShell) or D:/hackignite: from Git Bash /d/hackignite the drive letter is lowercase and every test file fails with "Vitest failed to find the runner". Server sync tests mock ../events with vi.mock, because B4 changes subscribe() (publish is unchanged). Tell B: B5 and B7 can start (buildStateSummary, getShopState(...).fold().state, processOps); processOps already publishes op/conflict/checksum events, so B7 must not publish them again.
 
 ### HOTFIX 12 Dec 7:50 PM done
 Done: scripts/ci-ownership.mjs: pushes to branches other than main skip commits already on origin/main (branch from GITHUB_REF, locally the current branch); pushes to main are checked as before. Dry run BEFORE=6ffe946 AFTER=origin/track/c GITHUB_REF=refs/heads/track/c -> 1 commit checked, OK (was FAILED on 707d3d0); same range as a push to main still fails on 707d3d0. C6, C8, C9 moved to Track B as B15, B16, B17: ownership.json (screens/{payment,adjust,products}/** from C to B), specs from docs/tracks/track-C.md to track-B.md, rows in both progress files, plan.md 9.1 and 11 (change note). C5 now owns the `allowWalkIn` prop of CustomerPicker. Merge of this commit into track/b, track/c, track/d simulated with git merge-tree: clean.

@@ -71,6 +71,8 @@ describe('getShopState', () => {
       const s = a.sale(c.payload.customerId, p.payload.productId);
       expect(processOps(one, S, A, [s], uuidv7(T0))[0]).toMatchObject({ status: 'applied', serverSeq: 3 });
       expect(getShopState(two, S).fold().checksum).toBe(getShopState(one, S).fold().checksum);
+      // Both connections wait for the other's write lock instead of failing at once.
+      expect(two.get<{ timeout: number }>('PRAGMA busy_timeout')?.timeout).toBe(5000);
     } finally {
       one.close();
       two.close();
