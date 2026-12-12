@@ -9,7 +9,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | C1 | UI kit + kit preview screen | P0 | done | UI kit (17 new components + 4 golden + toast) and /dev/kit verified on phone |
 | C2 | Security (PIN, biometric), Setup screen, Lock screen | C1 | done | PIN/biometric security, SetupScreen, and LockScreen verified on phone |
 | C3 | Home screen | C1 | done | HomeScreen dashboard, banners, and Quick sale implemented |
-| C4 | Customers: list, detail, form, archive | C1 | todo | |
+| C4 | Customers: list, detail, form, archive | C1 | done | EntryRow, CustomerListScreen, CustomerDetailScreen, CustomerFormScreen implemented |
 | C5 | New sale (the star screen) | C1, C4 | todo | |
 | C7 | Entry detail, void, correct | C5, B15 | todo | |
 | C10 | More menu + polish pass | all C | todo | |
@@ -45,6 +45,13 @@ Sketched all 6 core screens:
 Q (C1, 2026-12-12 19:56): Startup ExpoCrypto error. RESOLVED 20:18: /dev/kit loads on phone after cleaning stray root tsconfig.json/.expo and running via apps/mobile.
 
 ## Handoff notes
+### C4 2026-12-12 22:42 done
+Done: Implemented apps/mobile/src/components/EntryRow.tsx, extended apps/mobile/src/screens/customers/CustomerListScreen.tsx, implemented apps/mobile/src/screens/customers/CustomerDetailScreen.tsx, and implemented apps/mobile/src/screens/customers/CustomerFormScreen.tsx.
+Not done: None.
+Next step: Run npm run task -- sync, then start C5 (CustomerPicker, SaleCartEditor, ProductTile, NewSaleScreen).
+Verify: npm run verify -> verify: OK (31 test files, 199 passed).
+Gotchas: None.
+
 ### C3 2026-12-12 22:31 done
 Done: Implemented apps/mobile/src/screens/home/HomeScreen.tsx with shop title + SyncChip header, two 72-tall side-by-side buttons (New sale, Receive payment), conditional ErrorBanners (conflicts, low stock, pending changes), Today summary card + large receivablePaise, and Quick sale horizontal row from useRecentCustomers(6) (tap -> newSale, long press -> customer detail) with an empty state.
 Not done: None.
