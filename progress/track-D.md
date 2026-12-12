@@ -10,7 +10,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D3 | Checkpoint 1 slides (due 5:45 PM) | - | done | CP1.md, CP1.pdf, img/*.png |
 | D2 | i18n: en complete, kn, hi, check.ts | P0 | done | 415 keys in en/kn/hi; 0 missing, 0 mismatches; human phone check after C screens |
 | D5 | Reports: reminders en/kn/hi + UPI link + privacy test | P0 | done | 6 tests passing |
-| D4 | Reports: daily and monthly summaries | P0 | todo | |
+| D4 | Reports: daily and monthly summaries | P0 | done | 16 reports tests passing |
 | D8 | App: activity (audit) screen | P0 | todo | |
 | D2 | i18n refresh after I2 | I2 | todo | |
 | D6 | App: reminders list + composer | C1, D5 | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D4 12 Dec 6:20 PM done
+Done: Implemented getDailySummary and getMonthlySummary in packages/reports/src/summaries.ts, exported dates.ts in packages/reports/src/index.ts, added insertLineRow in testRows.ts, and added dates.test.ts and summaries.test.ts.
+Not done: Nothing for D4 (cross-check against Track A's useDashboard once A3 lands).
+Next step: D8 activity (audit) screen (apps/mobile/src/features/activity/ActivityScreen.tsx, AuditDetailModal.tsx, format.ts).
+Verify: npx vitest run packages/reports -> 16 passed; npm run verify -> running via task done.
+Gotchas: None.
 
 ### D5 12 Dec 6:15 PM done
 Done: Implemented buildUpiLink and buildReminder (en, kn, hi) in packages/reports/src/reminders.ts using pure date helpers in packages/reports/src/dates.ts, and added unit and privacy tests in packages/reports/src/reminders.test.ts.
