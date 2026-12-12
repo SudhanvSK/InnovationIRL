@@ -70,6 +70,13 @@ Decisions (A1, 12 Dec 7:15 PM). Plan 7.2 left these open; no contract in plan 8 
 ## Handoff notes
 (newest first)
 
+### HOTFIX 12 Dec 7:50 PM done
+Done: scripts/ci-ownership.mjs: pushes to branches other than main skip commits already on origin/main (branch from GITHUB_REF, locally the current branch); pushes to main are checked as before. Dry run BEFORE=6ffe946 AFTER=origin/track/c GITHUB_REF=refs/heads/track/c -> 1 commit checked, OK (was FAILED on 707d3d0); same range as a push to main still fails on 707d3d0. C6, C8, C9 moved to Track B as B15, B16, B17: ownership.json (screens/{payment,adjust,products}/** from C to B), specs from docs/tracks/track-C.md to track-B.md, rows in both progress files, plan.md 9.1 and 11 (change note). C5 now owns the `allowWalkIn` prop of CustomerPicker. Merge of this commit into track/b, track/c, track/d simulated with git merge-tree: clean.
+Not done: nothing.
+Next step: A2.
+Verify: npm run verify -> verify: OK.
+Gotchas: B and C must run `npm run task -- sync` before their next push, or CI still runs the old ci-ownership.mjs from their branch. Moved tasks need B IDs: a `C6:` commit is checked as Track C and rejected.
+
 ### A1 12 Dec 7:15 PM done
 Done: packages/core/src/fold/{canonical,conflicts,customers,ledger,merges,products,settings,resolutions,checksum,foldShop}.ts, fold/testkit.ts (SimWorld/SimDevice/SimServer: deterministic devices + sequencing server, reusable by A2/A3/A4/A6 tests), validate/validateOp.ts (validateOpForServer, new validateRawOpForServer). Per-aggregate functions for the A3 projector: foldCustomerProfile, foldCustomerLedger, foldMerges + groupBalances, detectDuplicateCustomers, detectArchivedWithBalance, foldProduct + activeSaleLines, foldSettings, foldResolutions / applyResolutions, buildConflictView(record, names, resolution). Not exported from src/index.ts (A3 imports them by path; foldShop, stateChecksum and the validators were already exported).
 Tests: foldShop.test.ts (one per plan 7.3 row, 12 tests), canonical, ledger, aggregates, checksum, conflicts (views), validate/validateOp.test.ts, fold.property.test.ts (1,000 seeds x 3 devices x 40 ops, offline windows, lost acks, injected bad ops; convergence, shuffle + duplicate invariance, 4 invariants, per-aggregate = foldShop, concurrent() = ground truth). Mutation check: an off-by-one in concurrent(), a wrong dedupe, a missing sort, a missing conflict_voided are each caught.

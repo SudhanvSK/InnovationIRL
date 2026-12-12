@@ -25,7 +25,7 @@ KhataSetu is an offline-first credit ledger (khata) and inventory app for a kira
 - `apps/mobile/src/components/**` (UI kit in `components/ui/`, shared widgets in `components/`)
 - `apps/mobile/src/theme/**`
 - `apps/mobile/src/security/**`
-- `apps/mobile/src/screens/**` EXCEPT `screens/judge/`, `screens/sync/`, `screens/conflicts/` (Track B)
+- `apps/mobile/src/screens/**` EXCEPT `screens/judge/`, `screens/sync/`, `screens/conflicts/`, `screens/payment/`, `screens/adjust/`, `screens/products/` (Track B; the last three moved from C on 12 Dec)
 - `progress/track-C.md`
 
 ## Never touch
@@ -157,7 +157,8 @@ Params: `customerId?` (`useLocalSearchParams<{ customerId?: string }>()`).
 // CustomerPicker: shows the selected customer (Avatar, name, balance) with a "Change" link, or, when none:
 //   SearchBar; row of recent customer chips (useRecentCustomers(6)); a "Walk-in (cash)" chip (value WALKIN_CUSTOMER_ID);
 //   search results (useCustomers({ search })) when search is non-empty; "+ New customer" link -> routes.newCustomer()
-type CustomerPickerProps = { value: string | null; onChange: (customerId: string | null) => void };
+type CustomerPickerProps = { value: string | null; onChange: (customerId: string | null) => void; allowWalkIn?: boolean };
+//   allowWalkIn (default true) hides the "Walk-in (cash)" chip when false; Track B's payment screen (B15) passes false.
 // SaleCartEditor: frequent products grid + product search + cart lines (also reused by CorrectEntryScreen)
 type CartLine = { productId: string; name: string; unit: Unit; qtyMilli: number; unitPricePaise: number };
 type SaleCartEditorProps = { lines: CartLine[]; onChange: (lines: CartLine[]) => void };
@@ -171,10 +172,8 @@ Save flow:
 Target: from Home, a regular customer with two frequent items is saved in 5 taps and under 10 seconds. Time it and write the result in progress/track-C.md.
 Done when: works on phone after A3; before A3 the error toast appears.
 
-## C6 Receive payment (40 min)
-File: `apps/mobile/src/screens/payment/NewPaymentScreen.tsx`.
-Params `customerId?`. CustomerPicker (hide the walk-in chip here: add prop `allowWalkIn?: boolean`, default true, pass false). When selected, show current balance (`useCustomer(id)`). AmountInput (autoFocus) and quick chips: "Full due" (balance, only if > 0), ₹100, ₹500, ₹1,000. Segmented method: Cash / UPI / Other. Note TextField. Save -> `recordPayment({ customerId, amountPaise, method, note })`; ok -> show any `value.warnings` messages as an info toast, else success toast "Received {amount} from {name}"; back.
-Done when: payment recorded and balance updates on the customer screen.
+## C6 moved to Track B as B15
+Moved on 12 Dec (plan.md section 11). Do not edit these screens: they belong to Track B now.
 
 ## C7 Entry detail, void, correct (60 min)
 Files: `apps/mobile/src/screens/entries/EntryDetailScreen.tsx`, `CorrectEntryScreen.tsx`.
@@ -182,18 +181,11 @@ Detail (`useEntry(id)`): kind title ("Credit sale", "Payment", "Balance adjustme
 Correct: load `useEntry(id)`; sale -> `SaleCartEditor` prefilled from `lines`; payment -> AmountInput + method Segmented prefilled. Reason TextField required (chips "Wrong quantity", "Wrong price", "Wrong amount"). Save -> `correctEntry({ entryId: id, reason, sale: { lines: [...], note } })` or `{ ..., payment: { amountPaise, method, note } }` -> toast "Corrected" -> `router.back()`.
 Done when: void and correct work and the customer's entries show the correct badges.
 
-## C8 Balance adjustment (30 min)
-File: `apps/mobile/src/screens/adjust/AdjustBalanceScreen.tsx`.
-Params `customerId`. Show current balance. Segmented: "Set balance to" / "Add or reduce". Set mode: AmountInput (0 allowed: if parse gives null for "0", treat "0" as 0) + Switch "This is an advance (customer paid extra)" which makes the target negative. Add mode: Segmented +/- and AmountInput. Reason chips: "Matched with paper book", "Opening balance", "Discount given", "Other" (Other shows a TextField). Preview line: "₹800.00 -> ₹1,000.00 (+₹200.00)". Save -> `adjustBalance({ customerId, targetBalancePaise, reason })`; target equal to current -> disable Save with hint "No change".
-Done when: adjustment recorded.
+## C8 moved to Track B as B16
+Moved on 12 Dec (plan.md section 11). Do not edit these screens: they belong to Track B now.
 
-## C9 Products, stock (75 min)
-Files: `apps/mobile/src/screens/products/ProductListScreen.tsx`, `ProductDetailScreen.tsx`, `ProductFormScreen.tsx`, `StockAdjustScreen.tsx`.
-List: SearchBar, Chip "Low stock only", rows: name, price per unit (`formatPaise(price)` + " / " + unit), stock (`formatQty(stockMilli, unit)`), Badge "Low" (warning) if `isLow`, Badge "Oversold" (danger) if `isNegative`. Fab "Add product" -> `routes.newProduct()`.
-Detail (`useProduct(id)`, `useStockMoves(id)`): big stock (danger if negative), price, low-stock level, category; buttons "Add stock", "Count stock", "Edit" (`routes.productEdit(id)`), "Archive" (`updateProduct(id, { archived: true })`, confirm). Moves list: kind icon, `deltaMilli` with sign (+ green, - red) via `formatQty`, time, device, note; inactive moves (from voided sales) greyed with "Voided".
-Form: name, unit chips (pcs, kg, g, l, ml, pack, dozen), price per unit (AmountInput), low-stock level (QtyInput), category chips (Grains, Pulses, Oil, Essentials, Spices, Dairy, Snacks, Household, Personal care, Vegetables, Other), opening stock (QtyInput, create only). Save -> `createProduct` / `updateProduct` (changed fields only).
-StockAdjust (`routes.stock(productId)`): Segmented "Add stock" (mode delta, positive, reason restock) / "Set counted stock" (mode count, reason count) / "Remove" (mode delta, negative value, reason chips damage/return/other). QtyInput, note, preview "12 kg -> 22 kg". Save -> `adjustStock({ productId, mode, valueMilli, reason, note })`.
-Done when: restock and count change stock on the phone (after A3).
+## C9 moved to Track B as B17
+Moved on 12 Dec (plan.md section 11). Do not edit these screens: they belong to Track B now.
 
 ## C10 More menu and polish (60 min)
 Files: `apps/mobile/src/screens/more/MoreScreen.tsx`, any C-owned file for fixes.

@@ -794,8 +794,9 @@ hackignite\                             owner
   apps/mobile/app/                       A   (thin route files only)
   apps/mobile/src/{db,data,domain,sync,state}/ src/config.ts src/routes.ts src/app-init.ts src/i18n/index.ts   A
   apps/mobile/src/components/ src/theme/ src/security/   C
-  apps/mobile/src/screens/               C   (except the 3 folders below)
+  apps/mobile/src/screens/               C   (except the 6 folders below)
   apps/mobile/src/screens/{judge,sync,conflicts}/   B
+  apps/mobile/src/screens/{payment,adjust,products}/   B   (moved from C on 12 Dec, see section 11)
   apps/mobile/src/features/              D   (reminders, summaries, activity, settings)
   apps/mobile/src/i18n/{en,kn,hi}.ts     D
 ```
@@ -876,6 +877,8 @@ Goal: every file other tracks need exists, compiles and has a clear TODO, with o
 
 Tag meaning: **[CLAUDE]** needs a strong model (only Track A). **[ANY]** a weaker model can do it from the brief. Every task's full spec (inputs, outputs, signatures, sample data, steps) is in `docs/tracks/track-X.md` under the same ID. "Files not to touch" for every task = everything outside the track's ownership (section 9.1) plus all contract files (section 8). Every task's last step is `npm run task -- done <ID> "<msg>"`.
 
+**Change, 12 Dec 7:45 PM:** Track C was behind (only C0 done), so C6 (receive payment), C8 (balance adjustment) and C9 (products) moved to Track B as B15, B16, B17. `ownership.json` moved `apps/mobile/src/screens/{payment,adjust,products}/**` from C to B; the specs moved from docs/tracks/track-C.md to docs/tracks/track-B.md unchanged. Track C keeps the UI kit and builds `CustomerPicker` with `allowWalkIn` (C5). B and C pick this up with `npm run task -- sync`.
+
 ### 11.1 Track A: core, sync, integrity, integration (Team lead + Claude)
 
 | ID | Title | Tag | Files | Deps | Done when | Est |
@@ -914,6 +917,9 @@ Tag meaning: **[CLAUDE]** needs a strong model (only Track A). **[ANY]** a weake
 | B12 | POST /admin/scenarios/run + console button + live results | ANY | src/routes/admin.ts, public/** | A6, D11 | button shows 10/10 PASS | 45m |
 | B13 | Tunnel and LAN fallbacks, keep-warm, docs/deploy/FALLBACK.md, seed DEMO shop script | ANY | apps/server/scripts/**, docs/deploy/** | D10 | fallback rehearsed once | 40m |
 | B14 | Hardening: body limit, security headers, push rate limit, log redaction tests | ANY | src/middleware/** | B1 | tests green | 30m |
+| B15 | App: Receive payment (was C6) | ANY | apps/mobile/src/screens/payment/** | P0 | payment recorded, balance updates | 40m |
+| B16 | App: Balance adjustment (was C8) | ANY | apps/mobile/src/screens/adjust/** | P0 | adjustment recorded | 30m |
+| B17 | App: Products: list, detail (moves), form, stock adjust (was C9) | ANY | apps/mobile/src/screens/products/** | P0 | restock and count work | 75m |
 
 ### 11.3 Track C: core app screens and UI kit
 
@@ -925,11 +931,10 @@ Tag meaning: **[CLAUDE]** needs a strong model (only Track A). **[ANY]** a weake
 | C3 | Home screen | ANY | src/screens/home/** | C1 | shows dashboard + quick actions | 45m |
 | C4 | Customers: list (extend golden), detail, form, archive | ANY | src/screens/customers/** | C1 | create, edit, archive on phone | 75m |
 | C5 | New sale (the star screen) | ANY | src/screens/sale/** | C1, C4 | regular customer sale in under 10 s | 90m |
-| C6 | Receive payment | ANY | src/screens/payment/** | C1 | payment recorded, balance updates | 40m |
-| C7 | Entry detail, void, correct | ANY | src/screens/entries/** | C5, C6 | void and correct work, history shown | 60m |
-| C8 | Balance adjustment | ANY | src/screens/adjust/** | C1 | adjustment recorded | 30m |
-| C9 | Products: list, detail (moves), form, stock adjust | ANY | src/screens/products/** | C1 | restock and count work | 75m |
+| C7 | Entry detail, void, correct | ANY | src/screens/entries/** | C5, B15 | void and correct work, history shown | 60m |
 | C10 | More menu screen + polish pass (empty states, haptics, a11y labels, Kannada overflow) | ANY | src/screens/more/**, any C file | all C | checklist in track-C.md ticked | 60m |
+
+C6, C8, C9 moved to Track B as B15, B16, B17 (see the change note at the top of this section).
 
 ### 11.4 Track D: money features, data, tests, story
 

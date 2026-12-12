@@ -1,8 +1,8 @@
 {
   "tracks": {
     "A": ["**"],
-    "B": ["apps/server/**", "!apps/server/src/sync/**", "!apps/server/src/db/schema.ts", "apps/mobile/src/screens/judge/**", "apps/mobile/src/screens/sync/**", "apps/mobile/src/screens/conflicts/**", "docs/deploy/**", "progress/track-B.md"],
-    "C": ["apps/mobile/src/components/**", "apps/mobile/src/theme/**", "apps/mobile/src/security/**", "apps/mobile/src/screens/**", "!apps/mobile/src/screens/judge/**", "!apps/mobile/src/screens/sync/**", "!apps/mobile/src/screens/conflicts/**", "progress/track-C.md"],
+    "B": ["apps/server/**", "!apps/server/src/sync/**", "!apps/server/src/db/schema.ts", "apps/mobile/src/screens/judge/**", "apps/mobile/src/screens/sync/**", "apps/mobile/src/screens/conflicts/**", "apps/mobile/src/screens/payment/**", "apps/mobile/src/screens/adjust/**", "apps/mobile/src/screens/products/**", "docs/deploy/**", "progress/track-B.md"],
+    "C": ["apps/mobile/src/components/**", "apps/mobile/src/theme/**", "apps/mobile/src/security/**", "apps/mobile/src/screens/**", "!apps/mobile/src/screens/judge/**", "!apps/mobile/src/screens/sync/**", "!apps/mobile/src/screens/conflicts/**", "!apps/mobile/src/screens/payment/**", "!apps/mobile/src/screens/adjust/**", "!apps/mobile/src/screens/products/**", "progress/track-C.md"],
     "D": ["packages/reports/**", "packages/seed/**", "packages/scenarios/src/scenarios/**", "apps/mobile/src/features/**", "apps/mobile/src/i18n/en.ts", "apps/mobile/src/i18n/kn.ts", "apps/mobile/src/i18n/hi.ts", "apps/mobile/src/i18n/check.ts", "docs/demo/**", "docs/qa/**", "docs/slides/**", "README.md", "CREDITS.md", "progress/track-D.md"]
   },
   "never": ["**/.env", "**/*.keystore", "**/*.jks", "apps/mobile/android/**", "apps/mobile/ios/**", "**/data/*.db", "**/.claude/settings.local.json"]
