@@ -29,3 +29,4 @@ export * from './local/devFixtures';
 
 export * from './sync/builders';
 export * from './sync/client';
+export * from './sync/transport';

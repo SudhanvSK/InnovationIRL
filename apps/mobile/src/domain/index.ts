@@ -3,6 +3,8 @@
 import {
   err,
   ok,
+  RegisterRequest,
+  RegisterResponse,
   type AdjustBalanceInput,
   type CorrectEntryInput,
   type CustomerInput,
@@ -17,17 +19,22 @@ import {
   type StockAdjustInput,
   type Warning,
 } from '@khata/core';
-import { getEngine } from '@/data/engine';
-import { useDataStore } from '@/state/dataStore';
+import { getSecurityState, notePinSet, resetApp } from '@/app-init';
+import { getEngine, logAppEvent, renameDevice } from '@/data/engine';
+import { getToken, saveToken } from '@/db/secrets';
+import { t } from '@/i18n';
 import { useAppStore } from '@/state/appStore';
-import { scheduleSync } from '@/sync/engine';
+import { useDataStore } from '@/state/dataStore';
+import { deviceNow, setOffsetMs } from '@/sync/clock';
+import { noteLocalWrite, refreshSyncInfo, resetSyncState, scheduleSync, serverUrl } from '@/sync/engine';
+import { requestJson } from '@/sync/transport';
 
 function write<T>(fn: () => Result<T>): Result<T> {
   try {
     const r = fn();
     if (r.ok) {
       useDataStore.getState().bump();
-      scheduleSync(1500);
+      noteLocalWrite(); // SyncInfo pending count + sync in 1.5 s
     }
     return r;
   } catch (e) {
@@ -57,49 +64,130 @@ export const updateSettings = (set: SettingsInput) => write(() => getEngine().cm
 
 export function getSetupState(): { onboarded: boolean; registered: boolean; deviceName: string | null; shopName: string | null } {
   const m = getEngine().meta;
-  return { onboarded: m.get('onboarded') === '1', registered: m.get('registered') === '1', deviceName: m.get('device_name'), shopName: m.get('shop_name') };
+  return { onboarded: m.get('onboarded') === '1', registered: m.get('registered') === '1' && getToken() !== null, deviceName: m.get('device_name'), shopName: m.get('shop_name') };
 }
 
 export function completeOnboarding(deviceName: string): void {
+  const name = deviceName.trim().slice(0, 60) || 'Counter 1';
+  renameDevice(name);
   const m = getEngine().meta;
-  const name = deviceName.trim() || 'Counter 1';
   m.set('device_name', name);
   m.set('onboarded', '1');
   useAppStore.getState().setOnboarded(true);
+  refreshSyncInfo();
 }
 
+/** https://... anywhere, http:// only on a private LAN (phone hotspot fallback, plan 3.3). null = not allowed. */
+function normalizeServerUrl(url: string): string | null {
+  const u = url.trim().replace(/\/+$/, '');
+  if (/^https:\/\/[^\s/]+\S*$/.test(u)) return u;
+  if (/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)\S*$/.test(u)) return u;
+  return null;
+}
+
+const badUrlMessage = () => t('domain.badServerUrl', 'Use https://... or http://192.168.x.x:8787');
+
+function registerError(res: { status: number | null; code: string | null; message: string }): Result<never> {
+  switch (res.code) {
+    case 'SHOP_NOT_FOUND':
+      return err('NOT_FOUND', t('domain.shopNotFound', 'Shop code not found on this server'), 'shopCode');
+    case 'BAD_JOIN_SECRET':
+      return err('VALIDATION', t('domain.badJoinSecret', 'Wrong join secret'), 'joinSecret');
+    case 'RATE_LIMITED':
+      return err('NOT_ALLOWED', t('domain.tooManyTries', 'Too many tries: wait 10 minutes, then try again'));
+    case 'FORBIDDEN':
+      return err('NOT_ALLOWED', t('domain.otherShopDevice', 'This phone is registered with another shop: reset this device first'));
+    case 'BAD_REQUEST':
+      return err('VALIDATION', res.message);
+    default:
+      if (res.status === null) return err('INTERNAL', `${res.message}. ${t('domain.checkUrl', 'Check the server URL and the internet connection.')}`, 'serverUrl');
+      return err('INTERNAL', res.message);
+  }
+}
+
+/**
+ * POST /v1/devices/register. On success: token in SecureStore (ks.token), shop and server epoch in meta, device
+ * name, clock offset, then a sync. A phone that holds ops of another shop or another server (epoch) must be reset
+ * first, or those ops would be pushed into the wrong shop.
+ */
 export async function registerDevice(input: { serverUrl: string; shopCode: string; joinSecret: string; deviceName: string }): Promise<Result<{ shopName: string }>> {
-  void input;
-  return err('INTERNAL', 'Not implemented yet (A5)'); // TODO(A5): POST /v1/devices/register, store token in SecureStore ks.token
+  try {
+    const url = normalizeServerUrl(input.serverUrl);
+    if (!url) return err('VALIDATION', badUrlMessage(), 'serverUrl');
+    const e = getEngine();
+    const parsed = RegisterRequest.safeParse({
+      shopCode: input.shopCode.trim().toUpperCase(),
+      joinSecret: input.joinSecret.trim(),
+      deviceId: e.deviceId,
+      deviceName: input.deviceName.trim() || 'Counter 1',
+    });
+    if (!parsed.success) {
+      const field = String(parsed.error.issues[0]?.path[0] ?? '');
+      if (field === 'shopCode') return err('VALIDATION', t('domain.badShopCode', 'Shop code: 3 to 20 capital letters, digits or -'), 'shopCode');
+      if (field === 'joinSecret') return err('VALIDATION', t('domain.badJoinSecretFormat', 'Join secret: 4 to 64 characters'), 'joinSecret');
+      return err('VALIDATION', t('domain.badDeviceName', 'Device name: 1 to 60 characters'), 'deviceName');
+    }
+    const req = parsed.data;
+    const sentAt = deviceNow();
+    const res = await requestJson(`${url}/v1/devices/register`, { method: 'POST', body: req }, RegisterResponse);
+    const receivedAt = deviceNow();
+    if (!res.ok) return registerError(res);
+    const reg = res.data;
+
+    const prevShop = e.meta.get('shop_id');
+    const prevEpoch = e.meta.get('server_epoch');
+    const switching = (prevShop !== null && prevShop !== reg.shop.id) || (prevEpoch !== null && prevEpoch !== reg.serverEpoch);
+    if (switching) {
+      const n = e.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM ops')?.n ?? 0;
+      if (n > 0) return err('NOT_ALLOWED', t('domain.dataOfOtherShop', 'This phone holds data of another shop or server: reset this device first (Judge panel), then connect'));
+    }
+
+    await saveToken(reg.deviceToken);
+    const offset = Math.round(reg.serverTime - (sentAt + (receivedAt - sentAt) / 2));
+    e.db.tx(() => {
+      e.meta.set('server_url', url);
+      e.meta.set('shop_id', reg.shop.id);
+      e.meta.set('shop_code', reg.shop.code);
+      e.meta.set('shop_name', reg.shop.name);
+      e.meta.set('server_epoch', reg.serverEpoch);
+      e.meta.set('clock_offset_ms', String(offset));
+      e.meta.set('registered', '1');
+      if (switching) {
+        e.meta.set('sync_cursor', '0');
+        e.meta.set('last_batch_json', '');
+      }
+    });
+    setOffsetMs(offset);
+    renameDevice(req.deviceName);
+    resetSyncState();
+    logAppEvent({ category: 'sync', action: 'sync.registered', summary: `Connected to shop ${reg.shop.code} as ${req.deviceName}`, after: { shopCode: reg.shop.code, devices: reg.devices.length } });
+    refreshSyncInfo();
+    scheduleSync(0);
+    return ok({ shopName: reg.shop.name });
+  } catch (e) {
+    return err('INTERNAL', e instanceof Error ? e.message : String(e));
+  }
 }
 
 export function setServerUrl(url: string): Result<{ ok: true }> {
-  const u = url.trim().replace(/\/+$/, '');
-  if (!/^https:\/\/\S+$/.test(u) && !/^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))\S*$/.test(u)) {
-    return err('VALIDATION', 'Use https://... or http://192.168.x.x:8787', 'url');
-  }
+  const u = normalizeServerUrl(url);
+  if (!u) return err('VALIDATION', badUrlMessage(), 'url');
   getEngine().meta.set('server_url', u);
+  refreshSyncInfo();
   return ok({ ok: true as const });
 }
 
 export function logSecurityEvent(action: 'unlock' | 'unlock_failed' | 'biometric_unlock' | 'pin_set' | 'pin_changed' | 'locked', detail?: string): void {
-  try {
-    const e = getEngine();
-    e.db.run(
-      `INSERT INTO audit_log (hlc, at, category, action, origin, device_id, summary) VALUES (?, ?, 'security', ?, 'local', ?, ?)`,
-      [e.clock.next(), Date.now(), `security.${action}`, e.deviceId, detail ? `${action}: ${detail}` : action],
-    );
-    useDataStore.getState().bump();
-  } catch {
-    // never block the lock screen on logging
-  }
+  if (action === 'pin_set' || action === 'pin_changed') notePinSet();
+  logAppEvent({ category: 'security', action: `security.${action}`, summary: detail ? `${action}: ${detail.slice(0, 100)}` : action });
 }
 
 export async function wipeLocalData(): Promise<void> {
-  throw new Error('NOT_IMPLEMENTED: wipeLocalData (task A5)');
+  await resetApp();
 }
 
 export function getPrivacyInfo(): { dbEncrypted: boolean; cipherVersion: string | null; tokenStored: boolean; serverHttps: boolean; pinSet: boolean } {
-  const url = getEngine().meta.get('server_url') ?? '';
-  return { dbEncrypted: false, cipherVersion: null, tokenStored: false, serverHttps: url.startsWith('https://'), pinSet: false }; // TODO(A5)
+  const url = serverUrl();
+  const sec = getSecurityState();
+  return { dbEncrypted: sec.cipherVersion !== null, cipherVersion: sec.cipherVersion, tokenStored: getToken() !== null, serverHttps: url.startsWith('https://'), pinSet: sec.pinSet };
 }

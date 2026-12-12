@@ -1,9 +1,9 @@
 // Root layout: init gate, onboarding redirect, lock overlay, error boundary.
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { initApp } from '@/app-init';
+import { initApp, resetApp } from '@/app-init';
 import { Button } from '@/components/ui';
 import { t } from '@/i18n';
 import { routes } from '@/routes';
@@ -18,6 +18,23 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Text style={styles.message}>{error.message}</Text>
       <Button label={t('error.retry', 'Try again')} onPress={() => void retry()} />
     </View>
+  );
+}
+
+function retryInit(): void {
+  useAppStore.getState().reset();
+  initApp().catch((e: unknown) => useAppStore.getState().setInitError(e instanceof Error ? e.message : String(e)));
+}
+
+/** Last resort when the local database cannot be opened (for example its key was lost): start this phone fresh. */
+function confirmReset(): void {
+  Alert.alert(
+    t('error.resetTitle', 'Reset this device?'),
+    t('error.resetMsg', 'All data on this phone is deleted. Data already synced stays on the server.'),
+    [
+      { text: t('common.cancel', 'Cancel'), style: 'cancel' },
+      { text: t('error.resetConfirm', 'Reset'), style: 'destructive', onPress: () => void resetApp().catch(() => undefined) },
+    ],
   );
 }
 
@@ -41,6 +58,8 @@ export default function RootLayout() {
       <View style={styles.center}>
         <Text style={styles.title}>{t('error.init', 'Could not start the app')}</Text>
         <Text style={styles.message}>{initError}</Text>
+        <Button label={t('error.retry', 'Try again')} onPress={retryInit} />
+        <Button label={t('error.resetDevice', 'Reset this device')} variant="danger" onPress={confirmReset} />
       </View>
     );
   }

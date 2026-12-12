@@ -118,8 +118,8 @@ export default function JudgeScreen() {
       const summary = await fetchServerSummary();
       if (!summary) {
         setServerSummary(null);
-        setServerFetchNote(t('judge.notYet', 'Not implemented yet'));
-        showToast(t('judge.notYet', 'Not implemented yet'), 'info');
+        setServerFetchNote(t('judge.serverUnavailable', 'Server not reachable (offline or not connected)'));
+        showToast(t('judge.serverUnavailable', 'Server not reachable (offline or not connected)'), 'info');
         return;
       }
       setServerFetchNote(null);
