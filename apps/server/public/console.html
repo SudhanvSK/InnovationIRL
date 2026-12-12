@@ -33,6 +33,20 @@
           <span id="shop-stats" class="stats-text"></span>
           <button id="refresh-btn" type="button" class="secondary">Refresh</button>
           <button id="test-event-btn" type="button" class="secondary">Send test event</button>
+          <select id="scenario-select" aria-label="Scenario scope">
+            <option value="all">All scenarios (S01-S10)</option>
+            <option value="S01">S01 only</option>
+            <option value="S02">S02 only</option>
+            <option value="S03">S03 only</option>
+            <option value="S04">S04 only</option>
+            <option value="S05">S05 only</option>
+            <option value="S06">S06 only</option>
+            <option value="S07">S07 only</option>
+            <option value="S08">S08 only</option>
+            <option value="S09">S09 only</option>
+            <option value="S10">S10 only</option>
+          </select>
+          <button id="run-scenarios-btn" type="button">Run scenarios</button>
         </div>
 
         <div class="columns">
@@ -106,6 +120,28 @@
             </section>
           </aside>
         </div>
+
+        <section id="scenarios-panel" class="card panel">
+          <div class="panel-head">
+            <h2>Scenario Runner</h2>
+            <span id="scenario-status" class="pill">Idle</span>
+          </div>
+          <p id="scenario-error" class="error-text" hidden></p>
+          <p id="scenario-empty" class="subtitle">Click Run scenarios to execute virtual-phone sync scenarios and stream live PASS/FAIL results.</p>
+          <div class="table-wrap">
+            <table class="scenario-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="scenario-results-body"></tbody>
+            </table>
+          </div>
+        </section>
       </section>
     </main>
     <script src="/console/console.js"></script>
