@@ -10,7 +10,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.3 | Core engine skeleton, golden query + test, dev fixtures | CLAUDE | A0.2 | done | commit P0.3 |
 | A0.4 | Server skeleton, golden routes + test, Dockerfile | CLAUDE | A0.2 | done | commit P0.4 |
 | A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | done | commit P0.5; phone check in Expo Go still to do by a human |
-| A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | doing | package.json files added in P0.5 |
+| A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | done | commit P0.6 |
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | todo | |
 | A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | todo | |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
@@ -55,6 +55,13 @@ Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Handoff notes
 (newest first)
+
+### A0.6 12 Dec 5:05 PM done
+Done: packages/reports (golden getCreditTotalForDay + summaries.test.ts, testRows.ts with insertCustomerRow/insertEntryRow, D4/D5 types and stubs), packages/seed (schema.ts per D1, empty data/*.json, generate.ts stub, seed-data test that skips on empty data), packages/scenarios (harness/types.ts with the A6 API, empty registry, run.ts stub with runScenarios, registry test).
+Not done: bodies belong to D4, D5, D10, D11, A6.
+Next step: A0.7 docs/LIBRARY_NOTES.md.
+Verify: npm run verify -> verify: OK (63 passed, 2 skipped); npm run scenarios prints 0 registered.
+Gotchas: report tests import createTestDb from @khata/core/testing. Root typecheck stays on scripts/typecheck.mjs (same tsc commands as plan 9.4, now all six projects exist).
 
 ### A0.5 12 Dec 5:25 PM done (phone check pending)
 Done: apps/mobile with pinned SDK 58 deps (exact versions from expo bundledNativeModules), app.json (expo-router, expo-sqlite useSQLCipher, expo-build-properties usesCleartextTraffic), eas.json (preview APK), metro.config.js, tsconfig (@/* paths), all 27 route files + tabs layout + root layout (init gate, onboarding redirect, lock overlay, ErrorBoundary), screen stubs per owner, golden UI kit (Screen, Button, MoneyText, ListRow, toast), golden CustomerListScreen, theme, i18n (t/useT/setLanguage + en/kn/hi 10 keys + check.ts), routes.ts, config.ts, stores, db/open.ts (expo-sqlite sync adapter), data hooks + readDb + useQuery, domain (writes bound to engine; register/wipe stubs), sync/transport.ts (golden checkServerHealth), sync/engine.ts + judge.ts stubs (insertDevFixtures works), security pin/biometric stubs (C2 signatures). SetupScreen stub has a "Skip setup (dev)" button.
