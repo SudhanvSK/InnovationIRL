@@ -11,11 +11,10 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | C3 | Home screen | C1 | todo | |
 | C4 | Customers: list, detail, form, archive | C1 | todo | |
 | C5 | New sale (the star screen) | C1, C4 | todo | |
-| C6 | Receive payment | C1 | todo | |
-| C8 | Balance adjustment | C1 | todo | |
-| C7 | Entry detail, void, correct | C5, C6 | todo | |
-| C9 | Products: list, detail, form, stock adjust | C1 | todo | |
+| C7 | Entry detail, void, correct | C5, B15 | todo | |
 | C10 | More menu + polish pass | all C | todo | |
+
+Moved to Track B on 12 Dec by Track A (HOTFIX): C6 receive payment (now B15), C8 balance adjustment (B16), C9 products (B17). Folders `screens/payment/`, `screens/adjust/`, `screens/products/` now belong to Track B. C5 still builds `CustomerPicker` with an `allowWalkIn` prop (B15 uses it).
 
 ## C0 sketches
 (photo file names or a short description per screen)
