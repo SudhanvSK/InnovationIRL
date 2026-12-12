@@ -19,7 +19,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | D9 | App: settings screen | C1, C2 | todo | |
 | D2 | i18n refresh after I3 | I3 | todo | |
 | D11 | Scenario scripts S01-S04, S06, S08-S10 | A6 | todo | |
-| D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | todo | |
+| D12 | docs/demo/TEST_CASES.md (run at I4 and I5) | - | doing | table committed; fill I4/I5 results at integration |
 | D14 | Demo script, backup plan, Judge Q&A, final slides | - | todo | draft before Checkpoint 2 |
 | D2 | i18n refresh after I4 | I4 | todo | |
 | D13 | README.md, CREDITS.md | - | todo | |
@@ -45,6 +45,13 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### D12 12 Dec 8:10 PM half done
+Done: Created docs/demo/TEST_CASES.md with all 42 manual test cases (OF1-4, SY1-3, ID1-4, CF1-9, LI1-5, IN1-3, AU1-3, RM1-3, SU1-2, PR1-4, US1-2) and synced A1+A2 from origin/main (d5b685c).
+Not done: Running the cases on the release APK and filling I4 result and I5 result columns at I4 and I5.
+Next step: Wait for I2 (A3 + C1 kit) on origin/main (or draft D14 JUDGE_QA.md).
+Verify: npm run verify -> running via task done.
+Gotchas: None.
 
 ### D8 12 Dec 6:25 PM done
 Done: Implemented apps/mobile/src/features/activity/ActivityScreen.tsx, AuditDetailModal.tsx, format.ts, and local helper apps/mobile/src/features/common/Chip.tsx; added activity.action to i18n en/kn/hi.
