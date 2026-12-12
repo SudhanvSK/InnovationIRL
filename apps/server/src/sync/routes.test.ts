@@ -75,4 +75,14 @@ describe('sync routes', () => {
     const pr = await fetch(`${base}/v1/sync/pull?after=-5`, { headers: { authorization: `Bearer ${tokenB}` } });
     expect(pr.status).toBe(400);
   });
+
+  it('answers 400, not 500, for a body that is not JSON', async () => {
+    const res = await fetch(`${base}/v1/sync/push`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${tokenA}` },
+      body: '{"ops": not json',
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: 'BAD_REQUEST', message: 'Invalid request body' } });
+  });
 });

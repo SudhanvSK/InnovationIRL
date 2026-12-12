@@ -18,6 +18,14 @@ export function bodyLimitErrorHandler(err: unknown, _req: Request, res: Response
     res.status(413).json(apiError('BAD_REQUEST', 'Payload too large'));
     return;
   }
+  // Bad JSON and other body parser errors: answer 400 and log nothing, because the parser's message quotes the body.
+  if (typeof err === 'object' && err !== null && 'type' in err && typeof (err as { type?: unknown }).type === 'string') {
+    const status = (err as { status?: unknown }).status;
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      res.status(400).json(apiError('BAD_REQUEST', 'Invalid request body'));
+      return;
+    }
+  }
   next(err);
 }
 
