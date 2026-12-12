@@ -1,190 +1,129 @@
 # KhataSetu
 
-**Offline-First Merchant Credit Ledger & Inventory App**  
-HackIgnite 1.0 · Problem Statement PS05 · Mobile Application
+**Offline-first merchant credit ledger and inventory app**
+HackIgnite 1.0 · Problem Statement PS05 · Android app
 
-> **Project status: Initial development / implementation in progress**
+> **Status (12 Dec, 5:30 PM): Phase 0 done.** The repo, tooling, contracts and skeletons of every part are in place and tested. Feature work starts now on four parallel tracks. Nothing in the feature checklist below is claimed as done until it is ticked.
 
-DukaanLedger is a planned Android-first mobile application for neighborhood retailers and small merchants. It aims to bring customer credit tracking (digital *khata*), sales, payments and inventory management into one application that continues to work when internet connectivity is unavailable.
-
-The central design principle is **offline first**: essential merchant operations are saved locally on the device. When connectivity returns, queued changes are synchronized with the backend using unique transaction identifiers and server-side duplicate protection.
+KhataSetu is an Android app for neighbourhood shops. It keeps the customer credit book (*khata*), sales, payments and stock in one place, and it works with no internet. Every change is saved on the phone first. When the network comes back, the phone syncs with a small server, and two counters (two phones in the same shop) end up with exactly the same balances and stock.
 
 ---
 
 ## The problem
 
-Small merchants may rely on paper notebooks to track customer credit and daily stock changes. Paper records can be difficult to maintain, while applications that depend on a continuous internet connection may not be useful in areas with unreliable connectivity.
+Small shops keep credit in paper notebooks. Paper gets lost, totals are added by hand, and apps that need a steady internet connection fail exactly where the network is weak. Shops with two counters also need both phones to agree on every customer's balance, even when both were offline.
 
-DukaanLedger is being developed to address this by providing:
+## How it works
 
-- A digital customer credit ledger.
-- Sales, cash-payment and partial-payment recording.
-- Inventory-linked billing and low-stock alerts.
-- Editable customer payment reminders.
-- Daily and monthly financial summaries.
-- Local-first operation with synchronization when connectivity returns.
-
-## Planned technology stack
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Mobile application | React Native, Expo, TypeScript | Android-first mobile interface |
-| Navigation | Expo Router | Screen navigation |
-| Local database | SQLite through `expo-sqlite` | Persistent offline data |
-| State management | Zustand | Shared application state |
-| Network detection | React Native NetInfo | Detect connectivity changes |
-| API client | Axios | Backend communication |
-| Form handling | React Hook Form, Zod | Forms and validation |
-| Backend | Python, FastAPI | REST API and synchronization logic |
-| ORM and migrations | SQLAlchemy, Alembic | Backend data model and schema migrations |
-| Server database | PostgreSQL | Centralized synchronized records |
-| Testing | Jest, React Native Testing Library, Pytest, HTTPX | Frontend and backend testing |
-
-The exact package versions and Expo SDK compatibility will be selected during implementation.
-
-## Planned architecture
+- **Operations, not balances.** Every change (a sale, a payment, a stock count) is an immutable operation with a unique ID made on the phone. Phones and server only ever add operations; they never edit one.
+- **Same operations, same result.** Balances, stock, entry status and conflicts are computed from the set of operations, sorted in one fixed order (a hybrid logical clock plus the operation ID). Any device with the same operations shows the same numbers, down to a SHA-256 checksum.
+- **Safe retries.** The server stores a receipt for every operation ID, so a retried or replayed upload never creates a duplicate.
+- **Conflicts are shown, not hidden.** Two counters editing the same customer, overselling the last unit, a duplicate payment and similar cases are detected the same way on every device, and the shopkeeper resolves them on a conflict card.
+- **Money is integer paise.** Quantities are integer thousandths of a unit. No floating point in stored amounts.
 
 ```mermaid
-flowchart TD
-    A[React Native + Expo App] --> B[SQLite Local Database]
-    B --> C[Local Outbox / Pending Changes]
-    C -->|When online| D[FastAPI Backend]
-    D --> E[Idempotency Checks and Conflict Handling]
-    E --> F[PostgreSQL]
-    F -->|Acknowledgements and Updates| B
+flowchart LR
+    A[Phone: Expo app] -->|write| B[(SQLite on phone: ops + projections)]
+    B -->|push pending ops| C[Server: Express + node:sqlite]
+    C -->|per-op results + server seq| B
+    C -->|pull new ops + checksum| B
+    C --> D[Live console for judges]
 ```
 
-The mobile application is intended to read and write essential business data locally. A persistent outbox will retain unsynchronized changes. When the device reconnects, the app will push pending changes and pull relevant server-side updates.
+Full design: [plan.md](plan.md) (sections 4 to 7).
 
-## Planned core features
+## Tech stack (pinned)
 
-The following items describe the project scope. They are **not claims of completion**; check them off as they are implemented and tested.
+| Layer | Choice |
+|---|---|
+| App | Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 |
+| Navigation | expo-router 58 |
+| Local database | expo-sqlite 58 (sync API, SQLCipher in the APK) |
+| Shared logic | `@khata/core`: pure TypeScript, zod 4 contracts, @noble/hashes |
+| App state | zustand 5 (UI and session state only) |
+| Server | Express 5 on Node 22 with the built-in `node:sqlite` |
+| Tests | vitest 4 |
+| Hosting and build | Railway (Docker), EAS Build for the APK |
 
-### 1. Offline local persistence
+Exact versions are frozen in `package-lock.json`. Details and snippets: [docs/LIBRARY_NOTES.md](docs/LIBRARY_NOTES.md).
 
-- [ ] Store customer profiles locally.
-- [ ] Record credit sales, cash sales and payments offline.
-- [ ] Maintain customer ledger balances.
-- [ ] Store products, stock levels and inventory movements.
-- [ ] Preserve records after the app is closed and restarted.
-
-### 2. Synchronization, idempotency and conflict handling
-
-- [ ] Queue local changes in a persistent outbox.
-- [ ] Assign unique IDs and timestamps to mutations.
-- [ ] Synchronize pending changes when connectivity returns.
-- [ ] Prevent duplicate processing when a request is retried.
-- [ ] Pull relevant server-side changes to the device.
-- [ ] Detect and record conflicting edits.
-- [ ] Provide a review and resolution workflow for conflicts.
-
-### 3. Inventory-linked billing
-
-- [ ] Create bills with one or more products.
-- [ ] Support fully paid, credit and partially paid sales.
-- [ ] Deduct sold quantities from stock as part of the sale transaction.
-- [ ] Support manual stock adjustments with a movement history.
-- [ ] Configure minimum stock thresholds and show low-stock alerts.
-
-### 4. Payment reminders and financial summaries
-
-- [ ] Generate editable, itemized customer payment reminders.
-- [ ] Allow reminder messages to be copied or shared.
-- [ ] Show daily sales, cash received, credit sales and collections.
-- [ ] Show monthly financial summaries and outstanding credit.
-
-### 5. Activity history and audit trail
-
-- [ ] Record sales, payments and stock changes.
-- [ ] Record edits, synchronization events and conflict resolutions.
-- [ ] Store timestamps and relevant before-and-after values.
-- [ ] Make activity history available offline and after synchronization.
-
-## Planned enhancements
-
-These are optional extensions to be considered after the mandatory features are working reliably:
-
-- Kannada or Hindi voice-assisted transaction entry, with user confirmation before saving.
-- An outstanding-payment dashboard grouped by age of debt.
-- Barcode scanning for product lookup during billing.
-- Simulated UPI payment request links in customer reminders.
-- Suggested stock-replenishment lists.
-- Shareable customer statements and digital receipts.
-
-Any payment flow in the hackathon demonstration will be simulated; the project does not require a live payment gateway.
-
-## Data integrity principles
-
-Financial and inventory correctness are core requirements of this project. The implementation is intended to follow these principles:
-
-- Save essential transactions locally before attempting network communication.
-- Use database transactions for operations that update a sale, payment, ledger and inventory together.
-- Represent money as integer paise rather than floating-point values.
-- Treat financial ledger entries as immutable; use adjustment or reversal entries for corrections.
-- Use unique mutation IDs and server-side uniqueness constraints to protect against duplicate processing.
-- Record stock changes as inventory movements rather than silently replacing stock values.
-- Keep an audit trail for important business and synchronization operations.
-
-## Development setup
-
-The intended development environment is Windows 11 with the project workspace on a local development drive. The repository itself should remain portable so other contributors can clone it to their own machines.
-
-### Prerequisites
-
-The following tools are expected to be needed during development:
-
-- Node.js and npm.
-- Python.
-- Android SDK / Android tooling, or a compatible Expo development environment.
-- PostgreSQL.
-- Git.
-
-Exact installation steps, environment variables, database configuration and run commands will be documented after the initial application and backend scaffolds are created and verified.
-
-### Repository layout (planned)
+## Repository layout
 
 ```text
-DukaanLedger/
-├── mobile-app/       # React Native + Expo application
-├── backend/          # FastAPI application
-├── database/         # Database scripts and related assets
-├── documentation/    # Architecture, setup and implementation notes
-├── tests/            # Integration and synchronization test resources
-├── sample-data/      # Fictional seed data for demonstrations
-├── scripts/          # Development and setup scripts
-├── .gitignore
-└── README.md
+hackignite/
+├── packages/
+│   ├── core/        # contracts, money/qty/time helpers, fold, local engine, sync client (shared by app, server, tests)
+│   ├── reports/     # daily and monthly summaries, reminder text
+│   ├── seed/        # synthetic demo data and generator
+│   └── scenarios/   # scripted sync scenarios and runner
+├── apps/
+│   ├── mobile/      # Expo app (routes in app/, code in src/)
+│   └── server/      # Express server, sync endpoints, console page
+├── docs/            # setup, recovery, library notes, track briefs
+├── progress/        # one progress file per track
+├── scripts/         # commit checks and the task helper
+└── plan.md          # master plan (single source of truth)
 ```
 
-The repository structure may evolve as implementation progresses.
+## What is done (Phase 0)
 
-## Validation and demonstration plan
+- [x] npm workspaces, TypeScript, ESLint with import-boundary rules, vitest, `npm run verify`.
+- [x] Commit hook and CI: task-ID commit messages, per-track file ownership, no AI attribution lines.
+- [x] `@khata/core` contracts: operations, API, view models, write and read API types (zod 4).
+- [x] Core helpers, fully tested: money formatting and parsing, quantities, hybrid logical clock, UUIDv7 IDs, IST dates, hashing, phone and name helpers.
+- [x] Device database schema and migrations; golden customer list query with tests; dev fixtures.
+- [x] Server skeleton: database, device auth, `/health` and `/v1/devices` with tests, Dockerfile.
+- [x] App skeleton: all routes, tab layout, UI kit basics, customer list screen, data hooks, write API stubs. Bundles for Android.
+- [x] Report, seed and scenario package skeletons.
 
-The application will be tested against scenarios such as:
+## Feature checklist (PS05)
 
-1. Enable airplane mode and add a customer, record a sale and record a payment.
-2. Close and reopen the app while still offline; verify that the data remains available.
-3. Record a sale and verify that the customer's balance and product stock are updated correctly.
-4. Restore connectivity and verify that pending transactions synchronize.
-5. Replay the same mutation and verify that the backend does not create a duplicate.
-6. Introduce competing edits and verify that conflicts are detected and can be reviewed.
-7. Verify that the activity history records business operations and synchronization events.
-8. Verify daily and monthly summaries against the underlying transactions.
+Ticked only after it works on a phone and its tests pass.
 
-Test results will be documented only after the corresponding tests have actually been run.
+**Offline ledger and inventory**
+- [ ] Customers, credit sales, cash sales, payments, partial payments, offline.
+- [ ] Balances and stock correct after closing and reopening the app offline.
+- [ ] Bills with several products; stock deducted in the same transaction.
+- [ ] Manual stock adjustments with history; low-stock alerts.
 
-## Security and privacy
+**Sync, idempotency, conflicts**
+- [ ] Push and pull with per-operation results; retries never duplicate.
+- [ ] Same checksum on both phones and the server after sync.
+- [ ] Conflict detection and resolution cards (10 scenarios in plan.md 7.3).
 
-- Use fictional data in screenshots, demos and seed records.
-- Do not commit `.env` files, credentials, tokens, private keys or real customer information.
-- Keep secrets in local environment configuration and provide safe example configuration files where needed.
-- Enforce store-level data separation in backend access rules.
-- Protect locally stored authentication credentials using platform-appropriate secure storage.
+**Reminders, summaries, history**
+- [ ] Itemised payment reminders in English, Kannada and Hindi; share or copy; demo UPI link.
+- [ ] Daily and monthly summaries.
+- [ ] Full activity history, including sync events and conflict resolutions.
 
-## Current status
+**Security**
+- [ ] PIN and fingerprint lock, auto-lock, encrypted database in the APK.
 
-This repository README records the proposed scope and architecture at the start of implementation. The feature checklist, setup instructions, screenshots and test results will be updated as the application is built and verified.
+## Run it
+
+Prerequisites: Node.js 22 (at least 22.13), Git, an Android phone with Expo Go for SDK 58. Full steps: [docs/SETUP.md](docs/SETUP.md).
+
+```
+git clone https://github.com/SudhanvSK/InnovationIRL.git hackignite
+cd hackignite
+npm ci
+npm run verify        # typecheck + lint + tests, ends with "verify: OK"
+npm run dev:server    # http://localhost:8787/health
+npm run dev:app       # scan the QR code with Expo Go
+```
+
+In the app (before the real setup screen lands): tap "Skip setup (dev)", then More > Judge panel > Insert dev fixtures to see sample customers.
+
+## Team workflow
+
+Four tracks work in parallel: A (core, sync, integration) on `main`, and B (server, console, deployment), C (app screens), D (reports, seed data, tests, demo) on `track/b`, `track/c`, `track/d`. Rules for people and AI agents: [AGENTS.md](AGENTS.md). Recovery steps: [docs/RECOVERY.md](docs/RECOVERY.md).
+
+## Privacy
+
+- Only synthetic data: phone numbers 9000000001 to 9000000099, made-up names.
+- No secrets in the repo: `.env` files, admin keys, join secrets and tokens stay out of git. `.env.example` has placeholders only.
+- The server stores only hashes of device tokens and join secrets. Logs and the console mask names and phone numbers.
 
 ## Acknowledgement
 
-Developed for **HackIgnite 1.0 – PS05: Offline-First Merchant Credit Ledger & Inventory App**.
+Built for **HackIgnite 1.0, PS05: Offline-First Merchant Credit Ledger and Inventory App**.

@@ -45,3 +45,6 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 
 ## Handoff notes
 (newest first)
+
+### Note from Track A, 12 Dec 5:35 PM
+Track A rewrote README.md (your file) at the team lead's request so it matches the Phase 0 state: name KhataSetu, real stack, repo layout, run commands, honest feature checklist. Take it over from here in D13; tick checklist items only when they work on a phone.

@@ -12,7 +12,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | done | commit P0.5; phone check in Expo Go still to do by a human |
 | A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | done | commit P0.6 |
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | done | commit P0.7 |
-| A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | blocked | everything committed and tagged locally; push denied (403) |
+| A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | done | pushed main, track/b, track/c, track/d and tags at 5:30 PM |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | todo | |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | todo | |
@@ -51,10 +51,17 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Questions
-Q (A0.8, 5:20 PM): git push to SudhanvSK/InnovationIRL returns 403 for GitHub account teaminnovationirl. Tried: task done push and plain git push. Need: write access for the account Git Credential Manager uses on this laptop (accept the collaborator invite, or sign in with the collaborator account).
+Q (A0.8, 5:20 PM): push access. RESOLVED 5:30 PM: pushed with the alderido46 account.
 
 ## Handoff notes
 (newest first)
+
+### A0.8 12 Dec 5:35 PM done
+Done: main, track/b, track/c, track/d and tags good/a/P0, good/a/P0.1 to P0.9 on GitHub (checked with git ls-remote). P0.9 added the rule: commit and push only with the personal GitHub account registered with the organisers. README.md rewritten to the Phase 0 state (noted in progress/track-D.md).
+Not done: phone check in Expo Go; eas init; team chat message (DEV join secret, Expo login).
+Next step: I1 at 5:45 PM, then A1 core fold.
+Verify: npm run verify -> verify: OK.
+Gotchas: the repo git config sets user.name alderido46 and user.email for this clone.
 
 ### A0.8 12 Dec 5:20 PM blocked
 Done: main has P0.1 to P0.8 locally; track/b, track/c, track/d point at main; tag good/a/P0 on main. Fresh clone + npm ci + npm run verify checked.
