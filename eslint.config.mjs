@@ -50,6 +50,11 @@ export default defineConfig([
   expoConfig,
   { rules: restrict([]) },
   {
+    // zod contracts export a schema and its type under the same name on purpose.
+    files: ['**/*.ts', '**/*.tsx'],
+    rules: { '@typescript-eslint/no-redeclare': 'off' },
+  },
+  {
     files: ['apps/mobile/src/{screens,features,components,security,theme}/**'],
     rules: restrict([UI_DATA_RULE]),
   },

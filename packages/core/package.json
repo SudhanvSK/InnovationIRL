@@ -1,0 +1,18 @@
+{
+  "name": "@khata/core",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. --project @khata/core"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.2",
+    "zod": "4.6.7"
+  }
+}

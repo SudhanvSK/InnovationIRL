@@ -6,7 +6,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | ID | Task | Tag | Depends on | Status | Notes |
 |---|---|---|---|---|---|
 | A0.1 | Repo and tooling (workspaces, hooks, CI, ownership, task script) | CLAUDE | - | done | commit P0.1 |
-| A0.2 | Core contracts + lib, fully tested | CLAUDE | A0.1 | todo | |
+| A0.2 | Core contracts + lib, fully tested | CLAUDE | A0.1 | done | commit P0.2 |
 | A0.3 | Core engine skeleton, golden query + test, dev fixtures | CLAUDE | A0.2 | todo | |
 | A0.4 | Server skeleton, golden routes + test, Dockerfile | CLAUDE | A0.2 | todo | |
 | A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | todo | |
@@ -55,6 +55,13 @@ Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Handoff notes
 (newest first)
+
+### A0.2 12 Dec 4:45 PM done
+Done: packages/core model (primitives, ops, api, events, views, errors, inputs: plan 8.1-8.5) and lib (money, qty, hlc, ids, time, hash, text) with tests; golden test src/lib/money.test.ts.
+Not done: nothing for A0.2.
+Next step: A0.3 engine skeleton.
+Verify: npm run test -w @khata/core -> 44 passed; npm run verify -> verify: OK.
+Gotchas: LIB GOTCHA: zod 4 refined object schemas cannot be .extend()ed, so the sale-total refine is applied on the final payload schemas in ops.ts, not on SaleBody. vitest projects are named after package.json names.
 
 ### A0.1 12 Dec 4:50 PM done
 Done: root package.json (workspaces, scripts, pinned dev deps), tsconfig.base.json, eslint.config.mjs (expo flat + import boundaries), vitest.config.ts, ownership.json, scripts/{task,check-commit,ci-ownership,typecheck}.mjs + scripts/lib/{glob,rules}.mjs, .githooks/commit-msg, .github/workflows/ci.yml, .gitignore, .gitattributes, .nvmrc, .env.example. Paths in docs changed from C:\ks to <drive>:\hackignite. No-AI-attribution rule added to AGENTS.md/CLAUDE.md/SETUP.md and enforced by the hook and CI.
