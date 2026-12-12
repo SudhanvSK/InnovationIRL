@@ -12,7 +12,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | A0.5 | Mobile skeleton, routes, stubs, golden kit + screen | CLAUDE | A0.3 | done | commit P0.5; phone check in Expo Go still to do by a human |
 | A0.6 | reports, seed, scenarios skeletons | CLAUDE | A0.3 | done | commit P0.6 |
 | A0.7 | docs/LIBRARY_NOTES.md | CLAUDE | A0.5 | done | commit P0.7 |
-| A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | todo | |
+| A0.8 | Publish main, track branches, tag good/a/P0, announce | CLAUDE | A0.1-A0.7 | blocked | everything committed and tagged locally; push denied (403) |
 | I1 | Integration 1 (5:45 PM) | CLAUDE | A0.8 | todo | |
 | A1 | Core fold + conflict detectors + property tests | CLAUDE | A0.2 | todo | |
 | A2 | Server sync: push, pull, shopState | CLAUDE | A1 | todo | |
@@ -51,10 +51,17 @@ Reset #1: unused. Reset #2: reserved for 3:00 AM to 11:00 AM integration and deb
 Format: `BUG: <case or task id> <what happened> -> <owner track>`
 
 ## Questions
-(none yet)
+Q (A0.8, 5:20 PM): git push to SudhanvSK/InnovationIRL returns 403 for GitHub account teaminnovationirl. Tried: task done push and plain git push. Need: write access for the account Git Credential Manager uses on this laptop (accept the collaborator invite, or sign in with the collaborator account).
 
 ## Handoff notes
 (newest first)
+
+### A0.8 12 Dec 5:20 PM blocked
+Done: main has P0.1 to P0.8 locally; track/b, track/c, track/d point at main; tag good/a/P0 on main. Fresh clone + npm ci + npm run verify checked.
+Not done: push (403).
+Next step: once access works: git push -u origin main && git push origin track/b track/c track/d && git push origin --tags. Then post the team message (repo URL, branch per person, git config khata.track X, DEV shop secret, Expo login).
+Verify: npm run verify -> verify: OK.
+Gotchas: none new.
 
 ### A0.7 12 Dec 5:15 PM done
 Done: docs/LIBRARY_NOTES.md: versions table, snippets and pitfalls for expo-router, RN core, vector icons, secure-store, local-auth, crypto, network, haptics, clipboard, expo-sqlite (A only), zod 4, zustand 5, Express 5, node:sqlite, vitest, noble; does-not-exist list; gotchas. APIs checked against installed .d.ts files.
