@@ -11,7 +11,7 @@ Set a row to `doing` when you start it and `done` when `npm run task -- done <ID
 | B2 | Device registration, shop admin CLI, rate limit | B1 | done | |
 | B3 | Deploy to Railway, docs/deploy/RAILWAY.md | B2 | done | https://innovationirl-production.up.railway.app |
 | B4 | Event bus, SSE, console login, console page v1 | B1 | done | |
-| B5 | GET /v1/state/summary | A2 | todo | |
+| B5 | GET /v1/state/summary | A2 | done | |
 | B8 | EAS real build (after I2, about 11:30 PM) | I2 | todo | |
 | B6 | Console v2: devices, counters, checksum, conflicts, masking | B4, B5 | todo | |
 | B10 | App: Sync screen | P0 | done | |
@@ -57,6 +57,13 @@ Accounts you can create projects in: sudhanvsk, sudhanvsks-team
 
 ## Handoff notes
 (newest first)
+
+### B5 2026-12-12 22:45 done
+Done: Implemented `GET /v1/state/summary` with `requireDevice(db)` calling `buildStateSummary(db, shopId)` in `apps/server/src/routes/state.ts`, and added `apps/server/test/state.test.ts` verifying 401 without token, valid `StateSummary` with `maxSeq === 0` for a fresh shop, and updated `maxSeq === 1` / counts after pushing an op.
+Not done: Nothing for B5.
+Next step: Start B6 (Console v2 in `apps/server/src/routes/console.ts` and `apps/server/public/**`).
+Verify: `npm run verify` -> `verify: OK` (32 test files, 201 passed).
+Gotchas: None.
 
 ### B3 2026-12-12 22:32 done
 Done: Verified `apps/server/Dockerfile` matches B3 spec; verified Railway deployment at `https://innovationirl-production.up.railway.app` (user configured `KhataSetu` on branch `track/b` with `/data` volume and env vars, and confirmed `/health` works on phone mobile data); confirmed `GET /health` returns 200 `{"ok":true,"version":"0.1.0",...}` with security headers; confirmed `GET /console` and `/console/console.js` return 200; confirmed `DEV` ("Dev Shop") and `DEMO` ("Demo Shop") shops are persisted in Railway SQLite via `/console/api/shops` (no secrets recorded); documented deployment in `docs/deploy/RAILWAY.md` and recorded Railway/Console URLs in `progress/track-B.md`.
