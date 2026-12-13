@@ -13,7 +13,7 @@ Small neighbourhood shops keep customer credit (*khata*) in paper notebooks. Pap
 
 ## Links
 
-APK download: added after the final build (about 4:15 AM)
+[Download the Android APK](https://github.com/SudhanvSK/InnovationIRL/releases/tag/v1.0)
 
 | Resource | Link / Status |
 |---|---|
